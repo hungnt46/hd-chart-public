@@ -17,6 +17,7 @@
  */
 import { CenterId } from '../../calc-core/rave/derive/tables.js';
 import { textOnFill } from './contrast.js';
+import { PUBLIC_EDITION } from '../../lib/edition.js';
 
 export type ThemeName = 'classic' | 'modern';
 
@@ -193,6 +194,14 @@ const OUTLINE = '#7d8592';
  *   Trung tâm trống VẪN viền `OUTLINE` (không còn nền để tách nó).
  */
 const OPEN_CHANNEL = '#e1e5e2';
+/*
+ * ★ BẢN CÔNG KHAI (Hưng chốt 2026-12-23, "B1"): kênh trống ruột TRẮNG + viền xám mảnh, cả Classic lẫn Modern
+ *   (kể cả bodygraph ở tâm mandala) — thay luật ruột xám 2026-10-26 cho RIÊNG bản công khai. Bản đầy đủ giữ nguyên.
+ *   Viền `#b9bbbd` chỉ 1.9:1 với nền, dưới 3:1: LỆCH ĐÃ BIẾT, Hưng đã so với viền đậm `#807c7c` và thấy nặng.
+ */
+const OPEN_LATTICE: Pick<BodygraphTheme, 'channelOpenFill' | 'channelOpenStroke'> = PUBLIC_EDITION
+  ? { channelOpenFill: '#ffffff', channelOpenStroke: '#b9bbbd' }
+  : { channelOpenFill: OPEN_CHANNEL };
 /** Số cổng chưa kích hoạt trên trung tâm TRỐNG — `ink-2` của Aura, 7.81:1. */
 const GATE_TEXT_OPEN = '#4a5266';
 
@@ -213,8 +222,8 @@ export const CLASSIC: BodygraphTheme = {
   centerStroke: OUTLINE,
   centerStrokeWidth: 1.5,
   centerRadius: 0,
-  // Ruột XÁM, KHÔNG viền lưới — `OPEN_CHANNEL` (Hưng chốt 2026-10-26).
-  channelOpenFill: OPEN_CHANNEL,
+  // Ruột + viền kênh trống theo bản dựng — xem `OPEN_LATTICE`.
+  ...OPEN_LATTICE,
   /*
    * ★ Vành huy hiệu đổi #d4d4d4 → #807c7c ngày 2026-09-22 vì TƯƠNG PHẢN.
    *
@@ -279,7 +288,7 @@ export const MODERN: BodygraphTheme = {
   centerStroke: OUTLINE,
   centerStrokeWidth: 1.5,
   centerRadius: 16,
-  channelOpenFill: OPEN_CHANNEL,   // ruột xám, không viền lưới, không bóng người — như Classic
+  ...OPEN_LATTICE,   // như Classic; không bóng người
   badgeOpenStroke: OUTLINE,     // xem ghi chú ở CLASSIC — ngưỡng tương phản
   channelWidth: 20,
   personality: PERSONALITY_LIGHT,

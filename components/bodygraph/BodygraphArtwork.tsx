@@ -297,25 +297,13 @@ export function BodygraphArtwork(props: BodygraphArtworkProps): JSX.Element {
       ? <path d={d} fill="none" stroke={colour} strokeWidth={lw} strokeLinecap="butt" {...extra} />
       : <path d={d} fill={colour} stroke="none" {...extra} />;
   /*
-   * VIỀN lưới mở: mỗi nửa dải tự mang viền của nó, rồi một path GỘP phủ lên
-   * trên (xem `mergedLattice` dưới). Viền nằm trong hợp bị phủ mất, chỉ còn
-   * viền bao quanh NGOÀI — không có vạch cắt ngang giữa kênh.
-   *
-   * ★ Cách cũ đã BỎ (2026-09-22): vẽ lớp viền phình ra rồi phủ từng nửa lên,
-   *   có "hàn" mỗi nửa nở thêm `ow*0.34`. Không ăn. Đo ra 30/36 kênh có khe hở
-   *   đúng 0.00 — hai nửa khít tuyệt đối — nên vạch anh thấy KHÔNG phải khe hở
-   *   mà là vệt KHỬ RĂNG CƯA: hai mảng tô cạnh nhau mỗi bên phủ ~nửa pixel ở
-   *   đường ranh, để lọt màu viền bên dưới. Vệt này tính theo PIXEL THIẾT BỊ
-   *   còn nét thì tính theo đơn vị khung, nên nới hàn không bao giờ đủ ở cỡ
-   *   nhỏ: ở khổ ảnh tham chiếu (581px cho 1379 đơn vị) cần hàn ≥4.7 đơn vị,
-   *   trong khi cả bề dày viền mới có 3.03.
+   * VIỀN lưới mở (`channelOpenStroke`): MỘT path viền gộp nằm DƯỚI CÙNG, rồi mọi mảnh tô đè lên — phần nét lọt
+   * vào trong lòng kênh bị che, chỉ còn nửa ngoài (bề dày thấy được = `ow / 2`). Không stroke từng mảnh: nét của
+   * mảnh vẽ sau đè lên mảnh vẽ trước, path gộp không che hết ở bản `alternate` (ô vuông thừa ở kênh 61, 63).
    */
-  const ow = vb.w * 0.0022;
+  const ow = vb.w * 0.0038;
   const latticeFill = (d: string, extra: Record<string, unknown>) =>
-    stroked
-      ? shape(d, t.channelOpenFill, extra)
-      : <path d={d} fill={t.channelOpenFill} stroke={t.channelOpenStroke ?? 'none'}
-              strokeWidth={t.channelOpenStroke ? ow : 0} strokeLinejoin="round" {...extra} />;
+    shape(d, t.channelOpenFill, extra);
   /** Kênh integration đang defined, tra bằng khoá chuẩn hoá. */
   const intDefined = new Map<string, DisplaySource>();
   for (const c of definedChannels) {
@@ -484,12 +472,14 @@ export function BodygraphArtwork(props: BodygraphArtworkProps): JSX.Element {
       )}
 
       {/*
-        1. Lưới kênh ở trạng thái mở. Có viền khi chủ đề khai `channelOpenStroke` —
-        Aura A (Hưng chốt 2026-10-21) bật CHỈ cho Classic (`#7d8592`, ≥ 3:1 với ruột
-        kênh và mọi lớp nền, `__tests__/contrast.spec.ts`); Modern giữ không viền
-        (lệch đã biết 1.21:1, khoá ở đó). Trước đó (2026-09-22) cả hai không viền.
+        1. Lưới kênh ở trạng thái mở. Có viền khi chủ đề khai `channelOpenStroke`
+        (bản công khai, xem `OPEN_LATTICE` ở `theme.ts`).
       */}
       {shown('lattice') && <g data-layer="lattice" {...dim('lattice')}>
+        {!stroked && t.channelOpenStroke && (
+          <path d={mergedLattice} fill="none" stroke={t.channelOpenStroke} strokeWidth={ow}
+                strokeLinejoin="round" data-lattice="outline" aria-hidden="true" />
+        )}
         {/* ray kênh đầy đủ (bản nào có) — vẽ trước để nửa dải nằm đè lên */}
         {Object.entries(art.channels ?? {}).map(([k, d]) => (
           <g key={`r${k}`}>{latticeFill(d, { 'data-channel-shape': k })}</g>))}
@@ -500,8 +490,7 @@ export function BodygraphArtwork(props: BodygraphArtworkProps): JSX.Element {
         {/*
           Path GỘP phủ lên trên: MỘT lần tô cho cả hợp của 64 nửa dải, nên bộ
           dựng hình tính độ phủ trên toàn vùng và KHÔNG còn ranh giới nội bộ để
-          khử răng cưa. Nó cũng phủ mất phần viền nằm bên trong hợp, chỉ chừa
-          viền bao quanh ngoài. Giữ 64 path riêng ở trên vì `data-bar` là danh
+          khử răng cưa (nó cũng che phần viền lọt vào trong). Giữ 64 path riêng ở trên vì `data-bar` là danh
           tính từng cổng, có luật kiểm đếm đủ 64 (`render.spec.tsx`).
         */}
         {!stroked && mergedLattice && (

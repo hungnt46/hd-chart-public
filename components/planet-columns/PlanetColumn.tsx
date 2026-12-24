@@ -166,30 +166,35 @@ const pillWidth = (text: string, g: PillGeom) => Math.round(text.length * g.size
 /*
  * ★ Đầu cột BẢN CÔNG KHAI (Hưng chốt 2026-12-23, "E1"): KHÔNG viên bo tròn — nhãn chữ trơn, ngày và giờ HAI dòng,
  *   một vạch ngăn màu cột phía trên 13 dòng số; tất cả canh đúng MÉP cột (cạnh ký hiệu hành tinh) — viên cũ thò
- *   ra ngoài cột số. Toạ độ theo đơn vị khung của cột; dòng số giữ nguyên chỗ. Bản đầy đủ + cột gọn điện thoại: viên.
+ *   ra ngoài cột số. Toạ độ theo đơn vị khung của cột; dòng số giữ nguyên chỗ. Bản đầy đủ: viên.
  */
-const PLAIN_HEAD = { label: -26, date: 34, time: 78, rule: 108, ruleH: 5 };
+interface PlainGeom { label: number; labelSize: number; date: number; dateSize: number; time: number; timeSize: number; rule: number; ruleH: number }
+const PLAIN_HEAD: PlainGeom = { label: -26, labelSize: HEAD.size, date: 34, dateSize: 38, time: 78, timeSize: 32, rule: 108, ruleH: 5 };
+/** Cùng kiểu cho cột GỌN — điện thoại và thẻ "Bầu trời lúc này" (đơn vị px, Hưng 2026-12-24). `h` = chiều cao cả đầu cột. */
+const PLAIN_COMPACT: PlainGeom & { h: number } = { label: 8.5, labelSize: 8.5, date: 21, dateSize: 10, time: 32, timeSize: 9, rule: 37.5, ruleH: 1.25, h: 42 };
+/** Cột HAI SỐ gọn: hai mốc cạnh nhau trong 104px ⇒ ngày nhỏ hơn. */
+const PLAIN_COMPACT_PAIR: PlainGeom = { ...PLAIN_COMPACT, dateSize: 8.5, timeSize: 8.5 };
 const EDGE = { left: LAYOUT.left.glyph - GLYPH_SIZE / 2, right: LAYOUT.right.glyph + GLYPH_SIZE / 2 };
 
-function PlainLabel({ x, anchor, text, colour, y = PLAIN_HEAD.label }: {
-  x: number; y?: number; anchor: 'start' | 'end' | 'middle'; text: string; colour: string;
+function PlainLabel({ x, anchor, text, colour, g = PLAIN_HEAD, y = g.label }: {
+  x: number; y?: number; g?: PlainGeom; anchor: 'start' | 'end' | 'middle'; text: string; colour: string;
 }) {
   return (
-    <text x={x} y={y} fontSize={HEAD.size} fontWeight={700} letterSpacing="0.08em" textAnchor={anchor}
+    <text x={x} y={y} fontSize={g.labelSize} fontWeight={700} letterSpacing="0.08em" textAnchor={anchor}
           fill={colour} data-head-label>{text}</text>
   );
 }
 
 /** Mốc "ngày giờ" (chuỗi của `momentLabel`) xếp HAI dòng: ngày đậm, giờ (kèm " UTC" nếu có) dưới. */
-function PlainMoment({ x, anchor, moment, fill, testId, mode }: {
-  x: number; anchor: 'start' | 'end'; moment: string; fill: string; testId: string; mode: string;
+function PlainMoment({ x, anchor, moment, fill, testId, mode, g = PLAIN_HEAD }: {
+  x: number; g?: PlainGeom; anchor: 'start' | 'end'; moment: string; fill: string; testId: string; mode: string;
 }) {
   /* Giữ dấu cách để textContent vẫn là chuỗi gốc, nhưng đặt ở phía KHÔNG canh mép — nằm phía mép là dòng lệch ~3px. */
   const cut = moment.indexOf(' ') + (anchor === 'start' ? 1 : 0);
   return (
     <text fill={fill} textAnchor={anchor} data-testid={testId} data-time-mode={mode}>
-      <tspan x={x} y={PLAIN_HEAD.date} fontSize={38} fontWeight={600}>{moment.slice(0, cut)}</tspan>
-      <tspan x={x} y={PLAIN_HEAD.time} fontSize={32}>{moment.slice(cut)}</tspan>
+      <tspan x={x} y={g.date} fontSize={g.dateSize} fontWeight={600}>{moment.slice(0, cut)}</tspan>
+      <tspan x={x} y={g.time} fontSize={g.timeSize}>{moment.slice(cut)}</tspan>
     </text>
   );
 }
@@ -570,7 +575,7 @@ export function CompactPlanetColumn({
   }, []);
   const haloId = `compact-halo-${useId().replace(/:/g, '')}`;
   const onLeft = side === 'design';
-  const head = showDate ? G.headWithDate : G.head;
+  const head = PUBLIC_EDITION ? PLAIN_COMPACT.h : showDate ? G.headWithDate : G.head;
   const W = G.w, H = Math.max(h, head + 13 * 8);
   const pitch = (H - head) / 13;
   const k = Math.min(1, pitch / G.minPitch);
@@ -579,6 +584,9 @@ export function CompactPlanetColumn({
   const x = onLeft
     ? { glyph: gx, value: vx, valueAnchor: 'start' as const, mark: W - 1, markAnchor: 'end' as const, head: 2 }
     : { glyph: W - gx, value: W - vx, valueAnchor: 'end' as const, mark: 1, markAnchor: 'start' as const, head: W - 2 };
+  // Mép NGOÀI của ký hiệu hành tinh — nhãn, ngày giờ và vạch kiểu E1 canh theo nó.
+  const edge = onLeft ? gx - glyphSize / 2 : W - gx + glyphSize / 2;
+  const anchor = onLeft ? 'start' : 'end';
   return (
     <div ref={box} className={`relative ${className ?? ''}`}>
       {h > 0 && (
@@ -599,12 +607,25 @@ export function CompactPlanetColumn({
             </filter>
           </defs>
           {/* Viên đầu cột như cột chuẩn (giao diện D) — có nền riêng nên đứng NGOÀI lớp viền trắng. */}
-          <HeadPill x={x.head} anchor={onLeft ? 'start' : 'end'} text={PILL_SHORT[side]} colour={colour}
-                    style={side === 'design' ? 'white' : side === 'personality' ? 'sunken' : 'tint'}
-                    g={sideLayout ? PILL_SIDE : PILL_COMPACT} />
+          {!PUBLIC_EDITION && (
+            <HeadPill x={x.head} anchor={anchor} text={PILL_SHORT[side]} colour={colour}
+                      style={side === 'design' ? 'white' : side === 'personality' ? 'sunken' : 'tint'}
+                      g={sideLayout ? PILL_SIDE : PILL_COMPACT} />
+          )}
           <g filter={`url(#${haloId})`}>
-          {showDate && (
-            <text x={x.head} y={sideLayout ? 29 : 26} fontSize={G.date} fill={DATE_GREY} textAnchor={onLeft ? 'start' : 'end'}
+          {PUBLIC_EDITION && (
+            <>
+              <PlainLabel x={edge} anchor={anchor} text={PILL_TEXT[side]} colour={colour} g={PLAIN_COMPACT} />
+              {showDate && (
+                <PlainMoment x={edge} anchor={anchor} moment={momentLabel(set.jdUT, mode, zone, lang)} fill={DATE_GREY}
+                             testId={`planet-compact-date-${side}`} mode={mode} g={PLAIN_COMPACT} />
+              )}
+              <line x1={onLeft ? edge : 1} x2={onLeft ? W - 1 : edge} y1={PLAIN_COMPACT.rule} y2={PLAIN_COMPACT.rule}
+                    stroke={colour} strokeWidth={PLAIN_COMPACT.ruleH} data-head-rule />
+            </>
+          )}
+          {showDate && !PUBLIC_EDITION && (
+            <text x={x.head} y={sideLayout ? 29 : 26} fontSize={G.date} fill={DATE_GREY} textAnchor={anchor}
                   style={{ fontVariantNumeric: 'tabular-nums' }}
                   data-testid={`planet-compact-date-${side}`} data-time-mode={mode}>{momentLabel(set.jdUT, mode, zone, lang)}</text>
           )}
@@ -652,10 +673,11 @@ const COMPACT_PAIR_SIDE = { w: 112, markD: 1, dVal: 48, glyph: 56, pVal: 64, mar
 const PAIR_SIDE_VALUE = 14, PAIR_SIDE_GLYPH = 13.5;
 
 export function CompactPairPlanetColumn({
-  design, personality, otherSets, otherAccent, heading, accent, testId, side, className, sideLayout = false,
+  design, personality, otherSets, otherAccent, heading, accent, testId, side, className, zone, sideLayout = false,
 }: PairPlanetColumnProps & { sideLayout?: boolean }) {
   const CP = sideLayout ? COMPACT_PAIR_SIDE : COMPACT_PAIR;
   const { lang } = useLanguage();
+  const { mode } = useTimeMode();
   const box = useRef<HTMLDivElement>(null);
   const [h, setH] = useState(0);
   useLayoutEffect(() => {
@@ -668,7 +690,7 @@ export function CompactPairPlanetColumn({
   }, []);
   const haloId = `compact-pair-halo-${useId().replace(/:/g, '')}`;
   const onLeft = side === 'left';
-  const W = CP.w, head = sideLayout ? COMPACT_SIDE.head : COMPACT.head, H = Math.max(h, head + 13 * 8);
+  const W = CP.w, head = PUBLIC_EDITION ? PLAIN_COMPACT.h : sideLayout ? COMPACT_SIDE.head : COMPACT.head, H = Math.max(h, head + 13 * 8);
   const pitch = (H - head) / 13;
   const k = Math.min(1, pitch / (sideLayout ? COMPACT_SIDE.minPitch : COMPACT.minPitch));
   const valueSize = (sideLayout ? PAIR_SIDE_VALUE : COMPACT.value) * k;
@@ -678,6 +700,8 @@ export function CompactPairPlanetColumn({
     <div ref={box} className={`relative ${className ?? ''}`}>
       {h > 0 && (
         <svg viewBox={`0 0 ${W} ${H}`} className={withFont('absolute inset-0 h-full w-full')} role="list" overflow="visible"
+             /* Cột 112 đơn vị trong ô 104px ở góc ⇒ hình co ~7%: bám ĐỈNH để đầu cột ngang hàng cột bên kia. */
+             preserveAspectRatio={sideLayout ? 'xMidYMin meet' : undefined}
              data-testid={`planet-compact-${testId}`} data-side={testId} data-accent={accent} aria-label={heading}
              data-layout={sideLayout ? 'side' : 'corner'}>
           <defs>
@@ -688,9 +712,28 @@ export function CompactPairPlanetColumn({
               <feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
             </filter>
           </defs>
-          <HeadPill x={onLeft ? 2 : W - 2} anchor={onLeft ? 'start' : 'end'} text={heading} colour={accent}
-                    style="tint" g={sideLayout ? PILL_SIDE : PILL_COMPACT} />
+          {!PUBLIC_EDITION && (
+            <HeadPill x={onLeft ? 2 : W - 2} anchor={onLeft ? 'start' : 'end'} text={heading} colour={accent}
+                      style="tint" g={sideLayout ? PILL_SIDE : PILL_COMPACT} />
+          )}
           <g filter={`url(#${haloId})`}>
+            {PUBLIC_EDITION && (
+              <>
+                <PlainLabel x={W / 2} anchor="middle" text={heading.toLocaleUpperCase()} colour={pillInk(accent, '#ffffff')}
+                            g={PLAIN_COMPACT_PAIR} y={zone ? PLAIN_COMPACT_PAIR.label : PLAIN_COMPACT_PAIR.time} />
+                {zone && (
+                  <>
+                    <PlainMoment x={1} anchor="start" moment={momentLabel(design.jdUT, mode, zone, lang)} fill={COLOUR.design}
+                                 testId={`planet-compact-date-${testId}-design`} mode={mode} g={PLAIN_COMPACT_PAIR} />
+                    <PlainMoment x={W - 1} anchor="end" moment={momentLabel(personality.jdUT, mode, zone, lang)}
+                                 fill={COLOUR.personality} testId={`planet-compact-date-${testId}-personality`} mode={mode}
+                                 g={PLAIN_COMPACT_PAIR} />
+                  </>
+                )}
+                <line x1={1} x2={W - 1} y1={PLAIN_COMPACT.rule} y2={PLAIN_COMPACT.rule} stroke={accent}
+                      strokeWidth={PLAIN_COMPACT.ruleH} data-head-rule />
+              </>
+            )}
             {DEFINING_BODIES_STANDARD.map((b, i) => {
               const mid = head + pitch * (i + 0.5);
               const d = design.byBody[b]?.position, p = personality.byBody[b]?.position;

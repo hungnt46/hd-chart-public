@@ -62,8 +62,9 @@ function useNowRow(day: DayChart | null, bodygraphTestId?: string, card = false)
     return { g, c };
   }, [day]);
   const pct = rowPercents(spec);
-  /* Bản công khai, Classic: cột gọn hai bên (STATUS §5 #68). Modern phủ kín khung ⇒ giữ kiểu cũ. */
-  const sides = PUBLIC_EDITION && THEMES[theme].artwork === 'hdkit';
+  /* Bản công khai: cột gọn hai bên (STATUS §5 #68), CẢ Modern từ 2026-12-24 (§5 #94) — bóng người đã bỏ (#89), còn kiểu góc
+     thì số trong thẻ chỉ 7.8px. */
+  const sides = PUBLIC_EDITION;
   const row = day && (
     /* Thẻ màn chào: cột gọn hai bên ở mọi khổ (`app/globals.css`). */
     <div className="chart-row" data-mobile={sides ? 'sides' : 'corners'} data-cols="r"

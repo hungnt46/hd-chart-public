@@ -346,7 +346,7 @@ export function ChartWorkspace({ chart, utcDate, value, resolution, view, setVie
         const p = {
           design: chart.design, personality: chart.personality, side: 'left' as const,
           otherSets: show !== 'both' ? [] : xemCycle ? [cycle.cycle.personality, cycle.cycle.design] : [transit!.transit],
-          otherAccent: palette.other, heading: t('legend.mine'), accent: palette.base, testId: 'person',
+          otherAccent: palette.other, heading: t('legend.mine'), accent: palette.base, testId: 'person', zone: resolution.zone,
         };
         return (
           <>

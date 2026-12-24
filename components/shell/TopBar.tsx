@@ -140,7 +140,7 @@ export function TopBar({ identity, nav, drawerOpen, onLibrary, onNewChart, onSav
    * link sẽ tải lại trang cha và mất chart chưa lưu. Bản đầy đủ (dùng riêng, offline) không dẫn ra website công khai:
    * ở màn chào nút đưa con trỏ vào ô ngày.
    */
-  const pillCls = 'btn btn-primary min-h-11 shrink-0 px-3.5 no-underline sm:px-5';
+  const pillCls = 'btn btn-primary min-h-11 shrink-0 px-3.5 no-underline max-[359.98px]:px-2.5 sm:px-5';
   const chartPill = identity ? (
     <button type="button" onClick={onNewChart} className={pillCls} data-testid="chart-pill">{t('site.chart')}</button>
   ) : PUBLIC_EDITION ? (
@@ -157,14 +157,16 @@ export function TopBar({ identity, nav, drawerOpen, onLibrary, onNewChart, onSav
       {/* Tablet (artboard `Tablet`): lề 24 trái / 16 phải, khoảng 12px giữa các mục. */}
       <div ref={bar} className={`mx-auto ${welcome ? 'max-w-[86rem]' : 'max-w-[120rem]'}`}>
         <div className={`flex h-14 items-center gap-2 pl-4 pr-3 sm:h-18 sm:gap-3 sm:pl-6 sm:pr-4 lg:gap-6 ${welcome ? 'lg:pl-8 lg:pr-6' : 'lg:px-4'}`}>
-          <div className="flex min-w-0 shrink-0 items-center gap-2">
+          {/* Điện thoại: chữ hiệu CO được ("Vietnam" xuống dòng) — trước để `shrink-0`, nút menu bị đẩy khỏi màn ở 320–384px. */}
+          <div className="flex min-w-0 items-center gap-2 sm:shrink-0">
             <Brand small={phone} testId="brand" />
             {!PUBLIC_EDITION && <span className="tag shrink-0 max-sm:hidden" data-testid="edition-full">{t('edition.full')}</span>}
             <h1 className="sr-only">{t('app.title')}</h1>
           </div>
 
           {/* Giữa hàng một: tab chế độ (≥ 1024) · menu website (màn chào ≥ 1024) · nhãn Illustrator / Transit lúc này. */}
-          <div className="flex min-w-0 flex-1 items-center justify-center">
+          {/* Ô giữa trống (điện thoại) thì không ăn khoảng cách. */}
+          <div className="flex min-w-0 flex-1 items-center justify-center max-sm:empty:-ml-2">
             {nav && !illustrator && roomy && <nav aria-label={t('view.group')} className="min-w-0">{nav}</nav>}
             {welcome && roomy && (
               <nav aria-label={t('site.nav')} className="flex gap-7 text-sm" data-testid="site-nav">

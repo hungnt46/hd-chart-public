@@ -10,8 +10,10 @@
  *     cùng ngôn ngữ và giờ (phương án D) — nên chủ đề là trạng thái TOÀN APP như
  *     `TimeModeProvider`, không còn là state của `ChartWorkspace`.
  *
+ * ★ Mặc định MODERN (Hưng chốt 2026-12-26; trước đó Classic). Ai đã tự chọn Classic thì giữ Classic.
+ *
  * Nhớ lựa chọn trong localStorage. Lần đầu đọc cả khoá CŨ của bảng màu ghép để
- * người đã chọn Modern trước đây không bị đổi ngược. SSR dựng Classic rồi mới
+ * người đã chọn Modern trước đây không bị đổi ngược. SSR dựng Modern rồi mới
  * đọc (cùng lý do hydration với `TimeModeProvider`).
  *
  * Mọi chỗ tô màu BÊN của chart ghép đọc `useCompositePalette()`: bodygraph ghép,
@@ -29,10 +31,10 @@ export const COMPOSITE_PALETTE_STORAGE_KEY = 'hd-webapp:composite-palette';
 
 interface ChartThemeValue { theme: ChartTheme; setTheme: (t: ChartTheme) => void }
 
-const Ctx = createContext<ChartThemeValue>({ theme: 'classic', setTheme: () => undefined });
+const Ctx = createContext<ChartThemeValue>({ theme: 'modern', setTheme: () => undefined });
 
 export function ChartThemeProvider({ children }: { children: ReactNode }): JSX.Element {
-  const [theme, setThemeState] = useState<ChartTheme>('classic');
+  const [theme, setThemeState] = useState<ChartTheme>('modern');
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(CHART_THEME_STORAGE_KEY)

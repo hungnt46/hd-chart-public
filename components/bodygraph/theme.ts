@@ -383,7 +383,7 @@ export function compositeTheme(t: BodygraphTheme, p: CompositePalette = COMPOSIT
 /**
  * ★ Bảng màu chart ghép có HAI lựa chọn (STATUS §4 G2, Hưng chốt 2026-09-24).
  *
- * `classic` — MẶC ĐỊNH, đạt đủ mọi ngưỡng tương phản.
+ * `classic` — bảng gốc, đạt đủ mọi ngưỡng tương phản.
  * `modern`  — ĐÚNG màu đo từ Modern tham chiếu (tệp đo chart ghép 2026-09-23
  *   trong `calc-core/__fixtures__/reference/`): lam `#6a8bb5` · ngọc `#83cbb4`. Hưng đã xem mẫu so
  *   (gốc vs đã chỉnh cho đạt 4.5:1 — `#5276a5` / `#37836b`) và CHỌN GỐC, biết

@@ -95,8 +95,12 @@ const CORNER_H: Record<ArtworkId, string> = { hdkit: '60%', alternate: '46%' };
  *   — không bóng người). Trên
  *   ~400px trần cao hơn `--corner-h` nên không đổi gì. `e2e-public/corner-overlap.spec.ts` đo đè thật — đổi bản vẽ
  *   hay cỡ cột thì đo lại hai hằng này, đừng nới test.
+ *   `--side` (từ 2026-12-26, #96): màn thấp ⇒ hình thu nhỏ còn cột vẫn ở mép màn, mỗi bên hở thêm `--side` px ⇒ cột
+ *   được dài thêm theo độ dốc kênh chéo (Classic thẳng 1.5; Modern cong, đo ở 393×694, 375×553, 320×568). Hình trọn bề ngang ⇒ 0.
  */
-const CORNER_CAP: Record<ArtworkId, string> = { hdkit: 'calc(76.6% - 113px)', alternate: 'calc(63.1% - 94px)' };
+const CORNER_CAP: Record<ArtworkId, string> = {
+  hdkit: 'calc(76.6% - 113px + 1.5 * var(--side, 0px))', alternate: 'calc(63.1% - 94px + 1.5 * var(--side, 0px))',
+};
 /* Cột HAI SỐ (104px, tab Transit "Ghép"/"Của tôi") lấn sâu hơn ⇒ trần riêng, đo cùng cách. */
 const CORNER_CAP_PAIR: Record<ArtworkId, string> = { hdkit: 'calc(77.7% - 177px)', alternate: 'calc(53.4% - 80px)' };
 
@@ -113,12 +117,14 @@ export interface ChartWorkspaceProps {
   setView: (v: View) => void;
   /**
    * THẺ ĐẦU bảng phải (Aura phương án C): ngày giờ · nơi sinh + Lưu — trang dựng
-   * (`IdentityCard`), chỉ ≥ 640px; điện thoại để danh tính trên thanh dưới header.
+   * (`IdentityCard`), điện thoại: ngay DƯỚI biểu đồ (#96).
    */
   identity?: ReactNode;
+  /** Điện thoại: thẻ danh tính đứng dưới biểu đồ. Trang quyết (khổ màn đã biết từ trước) để thẻ không nhảy chỗ lúc vừa tính xong. */
+  identityBelow?: boolean;
 }
 
-export function ChartWorkspace({ chart, utcDate, value, resolution, view, setView: setViewState, identity }: ChartWorkspaceProps): JSX.Element {
+export function ChartWorkspace({ chart, utcDate, value, resolution, view, setView: setViewState, identity, identityBelow = false }: ChartWorkspaceProps): JSX.Element {
   const { lang, t } = useLanguage();
   const { mode } = useTimeMode();
   const exportRef = useRef<HTMLDivElement>(null);
@@ -330,7 +336,7 @@ export function ChartWorkspace({ chart, utcDate, value, resolution, view, setVie
        #89 (Hưng 2026-10-22, chọn A): tab Transit "Ghép"/"Của tôi" (có cột đôi) cũng về góc — hình 166 → 350px. */
     <div className="chart-row" data-mobile={sidesCols && !singleView && !cotNguoi ? 'sides' : 'corners'}
          data-cols={cotNguoi || singleView ? 'lr' : 'r'}
-         style={{ ['--gl' as string]: `${pct.left.toFixed(4)}%`, ['--gc' as string]: `${pct.chart.toFixed(4)}%`,
+         style={{ ['--chart-a' as string]: A.toFixed(4), ['--gl' as string]: `${pct.left.toFixed(4)}%`, ['--gc' as string]: `${pct.chart.toFixed(4)}%`,
                   ['--gr' as string]: `${pct.right.toFixed(4)}%`, ['--corner-h' as string]: sidesCols ? '56%' : CORNER_H[THEMES[theme].artwork],
                   ['--corner-cap' as string]: CORNER_CAP[THEMES[theme].artwork],
                   ['--corner-cap-pair' as string]: CORNER_CAP_PAIR[THEMES[theme].artwork] }}>
@@ -529,7 +535,7 @@ export function ChartWorkspace({ chart, utcDate, value, resolution, view, setVie
          style={{ ['--rail-base' as string]: rail }}>
       {/* Bảng phải — `contents` dưới 1400px để các mảnh xếp vào luồng chính. */}
       <div className="contents wide:sticky wide:top-[calc(var(--topbar-h)+.75rem)] wide:col-start-2 wide:row-start-1 wide:flex wide:max-h-[calc(var(--vh100)-var(--topbar-h)-.75rem)] wide:flex-col wide:gap-3 wide:overflow-y-auto wide:pb-3">
-        {identity && <div className="order-1 min-w-0">{identity}</div>}
+        {identity && !identityBelow && <div className="order-1 min-w-0">{identity}</div>}
         {(view === 'transit' || view === 'cycle' || view === 'connection') && (
           <div className="order-2 min-w-0 space-y-2.5">
             {view === 'transit' && (
@@ -542,6 +548,8 @@ export function ChartWorkspace({ chart, utcDate, value, resolution, view, setVie
             {view === 'connection' && <ConnectionPanel chart={chart} />}
           </div>
         )}
+        {/* Điện thoại: thẻ danh tính + Lưu ngay dưới biểu đồ (#96) — đứng SAU điều khiển trong DOM để Tab đi đúng thứ tự thấy. */}
+        {identity && identityBelow && <div className="order-4 min-w-0">{identity}</div>}
         {summary && <div className="order-4 min-w-0 space-y-2.5" data-testid="view-summary">{summary}</div>}
         {/* Tab Transit: bảng phải chỉ bốn thẻ của transit, như proposal (Hưng 2026-09-25, 7b). */}
         {view !== 'transit' && (

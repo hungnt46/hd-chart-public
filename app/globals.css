@@ -662,6 +662,25 @@ svg { font-family: var(--font-chart); }
   [data-testid="chart-canvas"][data-full="false"] { padding: 0; border-width: 0; border-radius: 0; overflow: visible; }
   [data-full="false"] .chart-row[data-mobile="sides"] > .cr-std { display: none; }
   [data-full="false"] .chart-row[data-mobile="sides"] > .cr-compact { display: block; }
+  /*
+   * ★ Điện thoại: bodygraph VỪA MỘT MÀN (Hưng 2026-12-26, STATUS §5 #96) — trước đó hình chỉ theo bề ngang nên trên
+   *   iPhone còn thanh địa chỉ Safari (393×694) đáy hình chui dưới thanh tab 43px (Classic) / 90px (Modern).
+   *   `--fit-h` = phần màn giữa header và thanh đáy: lề trên 1rem của `main`, thanh đáy = viền 1px + đệm .375rem +
+   *   ô 3.5rem + đệm dưới (`BottomNav`), khe .5rem. Sàn 20rem: màn thấp hơn nữa thì cuộn, không thu hình thêm.
+   *   `svh`, KHÔNG `dvh`: thanh địa chỉ co giãn lúc cuộn thì hình không đổi cỡ theo.
+   *   CHỈ hình thu lại, hai cột góc vẫn bám mép màn ⇒ `--side` (khoảng trống mỗi bên hình) cộng vào trần cột góc
+   *   (`CORNER_CAP`). Hàng có cột HAI SỐ (`cr-pair`: Transit "Ghép"/"Của tôi", Chu kỳ) KHÔNG thu: cột ngắn theo hình,
+   *   chữ cột tụt 13 → 10.5px (390×664, Modern), và hình ở đó vốn nằm dưới các thẻ điều khiển. Nhúng `?embed=1` không áp: iframe cao theo nội dung, thanh tab nằm trong luồng.
+   */
+  html:not([data-embed]) [data-testid="chart-canvas"][data-full="false"] [data-export-root] { container-type: inline-size; }
+  html:not([data-embed]) [data-testid="chart-canvas"][data-full="false"] .chart-row:not(:has(> .cr-pair)) {
+    --fit-h: max(20rem, calc(100svh - var(--topbar-h) - env(safe-area-inset-top) - 1rem - 3.875rem - 1px
+      - max(.375rem, env(safe-area-inset-bottom)) - .5rem));
+    --side: max(0px, calc((100cqw - var(--fit-h) * var(--chart-a)) / 2));
+  }
+  html:not([data-embed]) [data-testid="chart-canvas"][data-full="false"] .chart-row:not(:has(> .cr-pair)) > .cr-c {
+    width: min(100%, calc(var(--fit-h) * var(--chart-a))); justify-self: center;
+  }
 }
 
 /*

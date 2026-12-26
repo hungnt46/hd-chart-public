@@ -328,7 +328,7 @@ export default function Page() {
 
   return (
     <>
-      <TopBar identity={illuOn ? null : identity} drawerOpen={drawer.open}
+      <TopBar identity={illuOn ? null : identity}
               onIllustrator={openIllustrator}
               illustrator={illuOn ? {
                 name: illuName,
@@ -379,8 +379,8 @@ export default function Page() {
         {illuOn ? (
           <IllustratorWorkspace api={illu} load={illuLoad} />
         ) : result ? (
-          <ChartWorkspace {...result} view={view} setView={setView}
-                          identity={identity && !phone ? <IdentityCard identity={identity} drawerOpen={drawer.open} onOpen={onLibrary} onSave={onSave} /> : undefined} />
+          <ChartWorkspace {...result} view={view} setView={setView} identityBelow={phone}
+                          identity={identity ? <IdentityCard identity={identity} drawerOpen={drawer.open} onOpen={onLibrary} onSave={onSave} /> : undefined} />
         ) : nowOn ? (
           <NowTransitWorkspace />
         ) : (

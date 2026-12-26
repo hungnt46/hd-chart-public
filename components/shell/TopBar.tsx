@@ -9,10 +9,11 @@
  *   Có chart, ≥ 1024px (72px):
  *     [Human Design Vietnam (Đầy đủ)]   Bodygraph · Mandala · … · Kết nối   [⋯] [=]
  *   640–1023px: tab xuống HÀNG HAI của header, cuộn ngang (mép mờ dần — `ViewTabs`).
- *   < 640px: header website 56px [chữ hiệu] [Tạo Chart] [=]; có chart thì thêm THANH
- *     DANH TÍNH [ngày giờ · nơi ▾ / chưa lưu] [Lưu] [⋯]; chế độ xem xuống thanh đáy.
+ *   < 640px: header website 56px [chữ hiệu] [Tạo Chart] [=]; có chart thì thêm [⋯] trước [=];
+ *     chế độ xem xuống thanh đáy. KHÔNG còn hàng danh tính + Lưu (Hưng chốt 2026-12-26, STATUS §5 #96):
+ *     hàng đó lấy 59px chiều cao của biểu đồ. Danh tính + Lưu là THẺ ngay dưới biểu đồ; Lưu có cả trong ⋯.
  *
- * ★ Ngày giờ · nơi sinh + Lưu KHÔNG ở header nữa (≥ 640px): thành THẺ ĐẦU bảng phải
+ * ★ Ngày giờ · nơi sinh + Lưu KHÔNG ở header nữa: ≥ 640px là THẺ ĐẦU bảng phải, điện thoại là thẻ dưới biểu đồ
  *   (`IdentityCard`, khung làm việc dựng). `data-testid` giữ nguyên (`identity`,
  *   `save-chart`) — khổ nào chỉ dựng MỘT bản.
  * ★ Menu ⋯ (`more-menu` → bảng `more-sheet`): Lưu (chỉ điện thoại) · Xuất (bản đầy đủ) ·
@@ -51,11 +52,10 @@ import { SiteMenu } from './SiteMenu.js';
 export interface Identity { when: string; place: string; kind: string; saved: boolean; name?: string }
 
 export interface TopBarProps {
-  /** Danh tính chart đang xem; `null` khi chưa có chart. Header chỉ dùng nó ở điện thoại (thanh danh tính). */
+  /** Danh tính chart đang xem; `null` khi chưa có chart. Header chỉ hỏi CÓ chart hay chưa — chữ ở `IdentityCard`. */
   identity: Identity | null;
   /** Các tab chế độ xem — chỉ có khi đã có chart. */
   nav?: ReactNode;
-  drawerOpen: boolean;
   onLibrary: () => void;
   onNewChart: () => void;
   /** Mở kho ở ô tên chart để lưu chart đang xem. */
@@ -77,7 +77,7 @@ export interface TopBarProps {
   now?: { onExit: () => void };
 }
 
-export function TopBar({ identity, nav, drawerOpen, onLibrary, onNewChart, onSave, onIllustrator, illustrator, now }: TopBarProps): JSX.Element {
+export function TopBar({ identity, nav, onLibrary, onNewChart, onSave, onIllustrator, illustrator, now }: TopBarProps): JSX.Element {
   const { t } = useLanguage();
   const bar = useRef<HTMLDivElement>(null);
   const phone = useMedia('(max-width: 639.98px)');
@@ -141,8 +141,12 @@ export function TopBar({ identity, nav, drawerOpen, onLibrary, onNewChart, onSav
    * ở màn chào nút đưa con trỏ vào ô ngày.
    */
   const pillCls = 'btn btn-primary min-h-11 shrink-0 px-3.5 no-underline max-[359.98px]:px-2.5 sm:px-5';
+  /* Điện thoại có chart: hàng một thêm nút ⋯ ⇒ chữ hiệu và viên co lại; dưới 360px viên chỉ còn dấu + (tên vẫn đọc được). */
   const chartPill = identity ? (
-    <button type="button" onClick={onNewChart} className={pillCls} data-testid="chart-pill">{t('site.chart')}</button>
+    <button type="button" onClick={onNewChart} data-testid="chart-pill"
+            className="btn btn-primary min-h-11 min-w-11 shrink-0 px-3.5 max-[389.98px]:px-2.5">
+      <Icon name="plus" className="min-[360px]:hidden" /><span className="max-[359.98px]:sr-only">{t('site.chart')}</span>
+    </button>
   ) : PUBLIC_EDITION ? (
     <a href={SITE_LINKS[4]!.href} target="_top" aria-current="page" className={pillCls} data-testid="chart-pill">{t('site.chart')}</a>
   ) : (
@@ -159,7 +163,7 @@ export function TopBar({ identity, nav, drawerOpen, onLibrary, onNewChart, onSav
         <div className={`flex h-14 items-center gap-2 pl-4 pr-3 sm:h-18 sm:gap-3 sm:pl-6 sm:pr-4 lg:gap-6 ${welcome ? 'lg:pl-8 lg:pr-6' : 'lg:px-4'}`}>
           {/* Điện thoại: chữ hiệu CO được ("Vietnam" xuống dòng) — trước để `shrink-0`, nút menu bị đẩy khỏi màn ở 320–384px. */}
           <div className="flex min-w-0 items-center gap-2 sm:shrink-0">
-            <Brand small={phone} testId="brand" />
+            <Brand small={phone} tight={phone && identity !== null} testId="brand" />
             {!PUBLIC_EDITION && <span className="tag shrink-0 max-sm:hidden" data-testid="edition-full">{t('edition.full')}</span>}
             <h1 className="sr-only">{t('app.title')}</h1>
           </div>
@@ -207,7 +211,7 @@ export function TopBar({ identity, nav, drawerOpen, onLibrary, onNewChart, onSav
             )}
             {/* Điện thoại ở Illustrator / Transit lúc này: hàng một đã chật (nhãn chế độ, Thoát…) ⇒ không pill. */}
             {(welcome || (phone && identity && !illustrator)) && chartPill}
-            {!phone && more}
+            {(!phone || !illustrator) && more}
             {(phone || !roomy || !welcome) && <SiteMenu />}
           </div>
         </div>
@@ -230,17 +234,9 @@ export function TopBar({ identity, nav, drawerOpen, onLibrary, onNewChart, onSav
           </div>
         )}
 
-        {/* Điện thoại có chart: THANH DANH TÍNH (artboard `Chart-Mobile`). */}
-        {phone && (identity ?? illustrator) && (
-          <div className="flex items-center gap-2 border-t border-line bg-surface py-1.5 pl-4 pr-3" data-testid="identity-bar">
-            {identity && !illustrator ? (
-              <IdentityButton identity={identity} drawerOpen={drawerOpen} onClick={onLibrary} compact />
-            ) : <span className="flex-1" />}
-            {identity && !illustrator && onSave && (
-              <button type="button" onClick={onSave} data-testid="save-chart" className="btn btn-primary shrink-0 px-4">{t('shell.save')}</button>
-            )}
-            {more}
-          </div>
+        {/* Illustrator ở điện thoại: hàng một đã chật (tên bản vẽ, Nạp, Thoát) ⇒ ⋯ ở hàng hai. */}
+        {phone && illustrator && (
+          <div className="flex items-center justify-end gap-2 border-t border-line bg-surface py-1.5 pl-4 pr-3" data-testid="illu-bar">{more}</div>
         )}
       </div>
     </header>
@@ -249,26 +245,23 @@ export function TopBar({ identity, nav, drawerOpen, onLibrary, onNewChart, onSav
 
 /**
  * Nút danh tính: "ngày giờ · nơi sinh ▾" / "Chưa lưu vào kho · bấm để sửa". Bấm ⇒ ngăn kéo
- * (form + kho). Máy tính nằm trong THẺ ĐẦU bảng phải (`IdentityCard`); điện thoại trên thanh
- * danh tính (`compact`: viên nền `sunken`, chữ cắt "…").
+ * (form + kho). Nằm trong THẺ ĐẦU bảng phải (`IdentityCard`; điện thoại: thẻ dưới biểu đồ).
  */
-export function IdentityButton({ identity, drawerOpen, onClick, compact = false }: {
-  identity: Identity; drawerOpen: boolean; onClick: () => void; compact?: boolean;
+function IdentityButton({ identity, drawerOpen, onClick }: {
+  identity: Identity; drawerOpen: boolean; onClick: () => void;
 }): JSX.Element {
   const { t } = useLanguage();
   return (
     <button type="button" onClick={onClick} aria-expanded={drawerOpen} aria-controls="chart-drawer" data-testid="identity"
-            className={`flex min-h-11 min-w-0 flex-1 flex-col justify-center text-left leading-tight ${compact
-              ? 'rounded-[.875rem] border border-line bg-sunken px-3 py-1' : 'rounded-lg'}`}>
-      <span className="flex min-w-0 items-center gap-1 text-[length:var(--text-card)] font-semibold tabular-nums max-sm:text-sm">
-        <span className={compact ? 'truncate' : ''}>
+            className="flex min-h-11 min-w-0 flex-1 flex-col justify-center rounded-lg text-left leading-tight">
+      <span className="flex min-w-0 items-center gap-1 text-[length:var(--text-card)] font-semibold tabular-nums">
+        <span>
           {identity.name && <span data-testid="identity-name">{identity.name} · </span>}{identity.when}<span data-testid="identity-place"> · {identity.place}</span>
         </span>
         <Icon name="chevronDown" size={16} className="shrink-0 text-ink-2" />
       </span>
-      <span className={`text-xs text-ink-2 ${compact ? 'truncate' : ''}`} data-testid="identity-kind" data-saved={identity.saved}>
-        {identity.saved ? t('shell.savedLong') : t('shell.unsavedLong')}
-        {!compact && <> · {t('shell.identityHint')}</>}
+      <span className="text-xs text-ink-2" data-testid="identity-kind" data-saved={identity.saved}>
+        {identity.saved ? t('shell.savedLong') : t('shell.unsavedLong')} · {t('shell.identityHint')}
       </span>
     </button>
   );
@@ -334,7 +327,7 @@ function MoreMenu({ phone, close, hasChart, illustrator, onSave, onLibrary, onNe
   return (
     <>
       <div className="flex flex-col">
-        {/* Máy tính: Lưu nằm ở thẻ danh tính; điện thoại: cạnh ⋯ VÀ ở đây (artboard M5). */}
+        {/* Máy tính: Lưu nằm ở thẻ danh tính; điện thoại: ở thẻ dưới biểu đồ (phải cuộn, #96) VÀ ở đây. */}
         {phone && hasChart && onSave && (
           <MenuRow icon="save" title={t('sheet.save')} hint={t('sheet.saveHint')} testId="sheet-save"
                    onClick={() => { close(); onSave(); }} />
@@ -407,7 +400,7 @@ function SubItem({ icon, title, hint, onClick, testId }: {
   );
 }
 
-/** THẺ ĐẦU bảng phải (≥ 640px, artboard `Chart-HeaderC`): danh tính chart + nút Lưu. */
+/** THẺ ĐẦU bảng phải (≥ 640px, artboard `Chart-HeaderC`), điện thoại ngay dưới biểu đồ: danh tính chart + nút Lưu. */
 export function IdentityCard({ identity, drawerOpen, onOpen, onSave }: {
   identity: Identity; drawerOpen: boolean; onOpen: () => void; onSave: () => void;
 }): JSX.Element {

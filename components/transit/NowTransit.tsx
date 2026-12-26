@@ -69,7 +69,7 @@ function useNowRow(day: DayChart | null, bodygraphTestId?: string, card = false)
     /* Thẻ màn chào: cột gọn hai bên ở mọi khổ (`app/globals.css`). */
     <div className="chart-row" data-mobile={sides ? 'sides' : 'corners'} data-cols="r"
          data-compact={sides && card ? 'always' : undefined}
-         style={{ ['--gl' as string]: '0%', ['--gc' as string]: `${pct.chart.toFixed(4)}%`,
+         style={{ ['--chart-a' as string]: spec.chart.toFixed(4), ['--gl' as string]: '0%', ['--gc' as string]: `${pct.chart.toFixed(4)}%`,
                   ['--gr' as string]: `${pct.right.toFixed(4)}%`, ['--corner-h' as string]: CORNER_H[THEMES[theme].artwork] }}>
       <div className="cr-c">
         <Bodygraph definedCenters={day.definedCenters} definedChannels={day.definedChannels}

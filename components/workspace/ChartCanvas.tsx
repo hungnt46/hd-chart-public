@@ -97,7 +97,6 @@ export interface ChartCanvasProps {
 export function ChartCanvas({ spec, gate, zoom, exportRef, children, band, corners }: ChartCanvasProps): JSX.Element {
   const { t } = useLanguage();
   const desktop = useMedia('(min-width: 1024px)');
-  const phone = useMedia('(max-width: 639.98px)');
   const fixedHeight = zoom.full || desktop;
   const scroller = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState<{ w: number; h: number; top: number; left: number } | null>(null);
@@ -167,23 +166,10 @@ export function ChartCanvas({ spec, gate, zoom, exportRef, children, band, corne
    * ★ Hưng chốt 2026-09-28: BỎ nút phóng "− Vừa khung +" trong khung ("cảm thấy
    *   không để làm gì"). Trước đó nó hiện khi vừa khung < 8px (laptop thấp). Máy
    *   tính giờ chỉ có "vừa khung"; muốn to hơn thì phóng trình duyệt (⌘ +).
-   *   Điện thoại / máy tính bảng (< 1024px) GIỮ nút "Phóng to" toàn màn hình —
-   *   nút khác, trong đó vẫn có nấc phóng.
-   *   BẢN CÔNG KHAI bỏ luôn "Phóng to" ở mọi khổ (Hưng 2026-10-15, STATUS §5 #68).
+   *   Nút "Phóng to" toàn màn hình (điện thoại / máy tính bảng < 1024px) cũng BỎ: bản công khai 2026-10-15 (STATUS §5
+   *   #68), bản đầy đủ Hưng chọn 2026-10-16, làm 2026-12-28 (#98). Chế độ `zoom.full` còn trong mã nhưng không còn
+   *   lối vào.
    */
-  const zoomCtl = PUBLIC_EDITION || zoom.full || desktop || phone ? null : (
-    <button type="button" className="btn bg-surface embed:hidden" onClick={() => zoom.setFull(true)} data-testid="chart-fullscreen">
-      <Icon name="expand" />{t('canvas.fullscreen')}
-    </button>
-  );
-  /* Điện thoại (giao diện D, mockup M2): nút BIỂU TƯỢNG 44px ở góc DƯỚI PHẢI khung, không chiếm một hàng.
-     Nhúng (`embed:hidden`, mockup C): "toàn màn hình" trong iframe chỉ phủ được iframe ⇒ bỏ cả hai nút. */
-  const zoomFab = !PUBLIC_EDITION && phone && !zoom.full ? (
-    <button type="button" onClick={() => zoom.setFull(true)} data-testid="chart-fullscreen" aria-label={t('canvas.fullscreen')}
-            className="btn btn-icon absolute bottom-2 right-2 z-10 rounded-xl border-line bg-surface/90 embed:hidden">
-      <Icon name="expand" />
-    </button>
-  ) : null;
 
   /* Ô biểu đồ ở hình học "vừa khung" — nút góc bám vào đó. */
   const pct = rowPercents(spec);
@@ -193,8 +179,8 @@ export function ChartCanvas({ spec, gate, zoom, exportRef, children, band, corne
     width: fit * pct.chart / 100,
     height: fit / rowRatio(spec),
   } : null;
-  const tl = <>{corners?.tl}{zoomCtl}</>;
-  const hasCorners = !zoom.full && Boolean(corners?.tl ?? zoomCtl);
+  const tl = corners?.tl;
+  const hasCorners = !zoom.full && Boolean(tl);
 
   /* Aura (2026-10-21): thẻ VIỀN `line` 1px, bo 22px, không bóng, nền `paper` (bodygraph Aura A) — viền 1px đúng bằng viền trong suốt
      cũ nên bề ngang biểu đồ không đổi. Cao = màn − header − lề trên 12px − lề dưới 6px: artboard vẽ 20 + 12px nhưng
@@ -244,7 +230,6 @@ export function ChartCanvas({ spec, gate, zoom, exportRef, children, band, corne
           {children}
         </div>
       </div>
-      {zoomFab}
     </div>
   );
 }

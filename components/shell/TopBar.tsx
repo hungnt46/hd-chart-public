@@ -406,7 +406,7 @@ export function IdentityCard({ identity, drawerOpen, onOpen, onSave }: {
 }): JSX.Element {
   const { t } = useLanguage();
   return (
-    /* `@container`: bảng 14rem (bản đầy đủ ở 1440, luật 8px) không đủ chỗ cho chữ + nút trên một hàng ⇒ nút Lưu xuống dưới. */
+    /* `@container`: bảng hẹp không đủ chỗ cho chữ + nút trên một hàng ⇒ nút Lưu xuống dưới. */
     /* Artboard `Chart-HeaderC`: đệm 14 16 14 20, nút Lưu đệm ngang 14 (tablet 44px, đệm 22 trái / 20 nút). */
     <section className="@container card py-3.5 pl-5 pr-4 max-lg:py-3 max-lg:pl-[1.375rem]" data-testid="identity-card" aria-label={t('shell.drawerTitle')}>
       <div className="flex flex-col items-stretch gap-2 @min-[16rem]:flex-row @min-[16rem]:items-center @min-[16rem]:gap-2.5">

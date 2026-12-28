@@ -513,15 +513,11 @@ export function ChartWorkspace({ chart, utcDate, value, resolution, view, setVie
   ) : xemCycle ? <section className="card px-5 py-4"><CycleResult cc={cycle} zone={resolution.zone} /></section> : null;
 
   /*
-   * Bảng phải hẹp (14rem) ở các chế độ chart đơn: số cổng ≥ 8px ở 1440×900 cần
-   * khung biểu đồ rộng ≥ 1166px (`layout.ts`). Transit / Chu kỳ có nhiều điều
-   * khiển hơn và vốn là chart ghép (cột hai số đã chiếm chỗ) ⇒ bảng rộng 18rem.
+   * Bảng phải 20rem ở MỌI chế độ — 14rem làm chữ xuống dòng nhiều (bản công khai 2026-10-15, STATUS §5 #72; bản đầy đủ
+   * 2026-12-28, #98). Không mất cỡ số cổng: từ khi bodygraph bỏ nền (#91), ở 1440×900 hình bị chặn bởi CHIỀU CAO khung
+   * nên vẫn ≥ 8px (`ui.spec`). Transit cần 20rem: ô ngày giờ nằm giữa ◀ ▶ (vùng bấm 44px) cần ~190px mới hiện đủ.
+   * Từ 1600px bảng nở tới 23.75rem (380px). Dưới 1600 KHÔNG nở: mockup vẽ 380px ở 1440 là ảnh minh hoạ.
    */
-  /* Proposal: 224px · transit 300px. Transit lấy 320px: ô ngày giờ nằm giữa ◀ ▶ (vùng bấm 44px) cần ~190px mới hiện đủ. */
-  /* Bản công khai (Hưng 2026-10-15, STATUS §5 #72): bảng 14rem làm chữ xuống dòng nhiều ⇒ 20rem ở MỌI chế độ. */
-  const rail = PUBLIC_EDITION || view === 'transit' || view === 'cycle' ? '20rem' : '14rem';
-  /* Giao diện D (2026-10-04): từ 1600px bảng nở tới 23.75rem (380px) như mockup D — ở 1440 vẫn
-     14rem / 20rem vì luật 8px (`ui.spec`). Dưới 1600 KHÔNG nở: mockup vẽ 380px ở 1440 là ảnh minh hoạ. */
 
   return (
     <div className="space-y-3">
@@ -531,8 +527,7 @@ export function ChartWorkspace({ chart, utcDate, value, resolution, view, setVie
         `sticky` bám theo cả khối chứa nó — khi còn chung một lưới với phần dưới,
         cuộn xuống Tra cứu thì bảng trượt theo và đè lên chữ.
     */}
-    <div className="grid grid-cols-1 gap-3 sm:max-wide:gap-3.5 wide:grid-cols-[minmax(0,1fr)_var(--rail)] wide:items-start [--rail:var(--rail-base)] min-[100rem]:[--rail:23.75rem]"
-         style={{ ['--rail-base' as string]: rail }}>
+    <div className="grid grid-cols-1 gap-3 sm:max-wide:gap-3.5 wide:grid-cols-[minmax(0,1fr)_var(--rail)] wide:items-start [--rail:20rem] min-[100rem]:[--rail:23.75rem]">
       {/* Bảng phải — `contents` dưới 1400px để các mảnh xếp vào luồng chính. */}
       <div className="contents wide:sticky wide:top-[calc(var(--topbar-h)+.75rem)] wide:col-start-2 wide:row-start-1 wide:flex wide:max-h-[calc(var(--vh100)-var(--topbar-h)-.75rem)] wide:flex-col wide:gap-3 wide:overflow-y-auto wide:pb-3">
         {identity && !identityBelow && <div className="order-1 min-w-0">{identity}</div>}

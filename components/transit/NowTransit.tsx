@@ -62,13 +62,13 @@ function useNowRow(day: DayChart | null, bodygraphTestId?: string, card = false)
     return { g, c };
   }, [day]);
   const pct = rowPercents(spec);
-  /* Bản công khai: cột gọn hai bên (STATUS §5 #68), CẢ Modern từ 2026-12-24 (§5 #94) — bóng người đã bỏ (#89), còn kiểu góc
-     thì số trong thẻ chỉ 7.8px. */
-  const sides = PUBLIC_EDITION;
+  /* Thẻ màn chào: cột gọn hai bên ở CẢ HAI bản (bản công khai STATUS §5 #68, #94; bản đầy đủ 2026-12-28, #98) — cột
+     chuẩn / kiểu góc thì số trong thẻ chỉ ~8px. Chế độ transit đầy đủ trên điện thoại: bản công khai hai bên, bản đầy đủ ở góc. */
+  const sides = card || PUBLIC_EDITION;
   const row = day && (
     /* Thẻ màn chào: cột gọn hai bên ở mọi khổ (`app/globals.css`). */
     <div className="chart-row" data-mobile={sides ? 'sides' : 'corners'} data-cols="r"
-         data-compact={sides && card ? 'always' : undefined}
+         data-compact={card ? 'always' : undefined}
          style={{ ['--chart-a' as string]: spec.chart.toFixed(4), ['--gl' as string]: '0%', ['--gc' as string]: `${pct.chart.toFixed(4)}%`,
                   ['--gr' as string]: `${pct.right.toFixed(4)}%`, ['--corner-h' as string]: CORNER_H[THEMES[theme].artwork] }}>
       <div className="cr-c">
@@ -85,12 +85,12 @@ function useNowRow(day: DayChart | null, bodygraphTestId?: string, card = false)
   );
   /*
    * Bề ngang để hàng CAO đúng `--now-h` (thẻ màn chào, artboard `Chart-Welcome`: khung 372px, điện thoại
-   * 330px). Hàng không có chiều cao nội tại (SVG `h-auto`) ⇒ suy bề ngang từ tỉ lệ: cột gọn hai bên (bản
-   * công khai) = hình + cột 3.75rem + hai khe .75rem; cột chuẩn = tỉ lệ cả hàng; điện thoại kiểu "corners"
+   * 330px). Hàng không có chiều cao nội tại (SVG `h-auto`) ⇒ suy bề ngang từ tỉ lệ: cột gọn hai bên (thẻ)
+   * = hình + cột 3.75rem + hai khe .75rem; cột chuẩn = tỉ lệ cả hàng; điện thoại kiểu "corners"
    * cột nằm đè lên hình nên chỉ còn tỉ lệ hình.
    */
   const a = art.viewBox.w / art.viewBox.h;
-  const fit = sides && card
+  const fit = card
     ? { desk: `calc(var(--now-h) * ${a.toFixed(4)} + 5.25rem)`, phone: `calc(var(--now-h) * ${a.toFixed(4)} + 5.25rem)` }
     : { desk: `calc(var(--now-h) * ${rowRatio(spec).toFixed(4)})`, phone: `calc(var(--now-h) * ${a.toFixed(4)})` };
   return { spec, gate, row, fit };
@@ -124,17 +124,19 @@ async function swControlled(): Promise<void> {
  * ★ BẢN CÔNG KHAI (Hưng 2026-10-15, STATUS §5 #69): KHÔNG có service worker ⇒ nấc 1 luôn chờ đủ 4 s
  *   (`sw.ready` không bao giờ xong) rồi thêm 1.5 s — đo trên chart.humandesign.vn: bodygraph hiện sau ~7.6 s,
  *   trong đó ~6.4 s là chờ. Bản công khai bỏ nấc 1 + 2, chỉ chờ trình duyệt rảnh (≤ 300 ms) sau hydrate.
+ * ★ BẢN ĐẦY ĐỦ TỪ LẦN MỞ THỨ HAI (2026-12-28, §5 #98): service worker đã quản trang ngay lúc tải ⇒ tệp ephemeris chắc
+ *   chắn đi qua nó, và thường đã nằm trong cache ⇒ cũng đi đường nhanh. CHỈ lần mở đầu mới qua đủ ba nấc.
  */
-const PUBLIC_IDLE_MS = 300;
+const FAST_IDLE_MS = 300;
 
 function useIdleReady(): boolean {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let off = false;
     let cancel: () => void = () => undefined;
-    if (PUBLIC_EDITION) {
+    if (PUBLIC_EDITION || ('serviceWorker' in navigator && navigator.serviceWorker.controller)) {
       if ('requestIdleCallback' in window) {
-        const id = window.requestIdleCallback(() => setReady(true), { timeout: PUBLIC_IDLE_MS });
+        const id = window.requestIdleCallback(() => setReady(true), { timeout: FAST_IDLE_MS });
         cancel = () => window.cancelIdleCallback(id);
       } else {
         const t = setTimeout(() => setReady(true), 0);

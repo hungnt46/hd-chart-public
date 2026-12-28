@@ -99,8 +99,8 @@ export function ChartFacts({ chart, utcDate, resolution, lookup = true, classNam
      *   Newsreader "Người Kiến Tạo", dòng dưới "Generator", rồi Chiến lược · Thẩm quyền · Dạng xác
      *   định · Hồ sơ với NHÃN chữ hoa `dawn` TRÊN giá trị · thẻ Thập tự (tên Newsreader / tên Anh +
      *   bộ cổng) · Trung tâm xác định · N (viên) · Kênh · N (viên cặp cổng) · dòng UTC.
-     * ★ `@container`: dáng theo bề ngang CỦA BẢNG, không theo màn — bảng 14rem (bản đầy đủ 1440,
-     *   luật 8px) ⇒ tiêu đề 24px, thuộc tính một cột; ≥ 17rem ⇒ hai cột; ≥ 20rem ⇒ tiêu đề 34px, đệm 24.
+     * ★ `@container`: dáng theo bề ngang CỦA BẢNG, không theo màn — bảng hẹp
+     *   ⇒ tiêu đề 24px, thuộc tính một cột; ≥ 17rem ⇒ hai cột; ≥ 20rem ⇒ tiêu đề 34px, đệm 24.
      *   Điện thoại (artboard `Chart-Mobile`): đệm 20, tiêu đề 30px. ≥ 40rem (bảng rơi xuống dưới biểu đồ:
      *   tablet và 1024–1399px, artboard `Tablet`): LƯỚI 2 cột — Type chiếm hai hàng (tiêu đề 32px), Thập tự
      *   và Trung tâm bên phải, Kênh trải 2 cột; bản công khai in Trung tâm / Kênh thành MỘT dòng chữ.

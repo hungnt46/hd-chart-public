@@ -313,7 +313,6 @@
   "canvas.zoomOut": "Zoom out",
   "canvas.zoomIn": "Zoom in",
   "canvas.fit": "Fit",
-  "canvas.fullscreen": "Zoom",
   "cycle.pickHint": "Pick a cycle to overlay it on your chart",
   "legend.mine": "My chart",
   "view.connection": "Connection",

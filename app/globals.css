@@ -104,7 +104,7 @@
   --text-ui: .8125rem;         /* 13px   chữ trong thẻ, nhãn ô nhập, liên kết hành động */
   --text-control: .875rem;     /* 14px   chữ trên nút (Aura 14/500; trước 13.5/400) */
   /* Hướng D (2026-10-04). Tiêu đề Type dùng thang sẵn của Tailwind: text-4xl 36px
-     (bảng ≥ 1600px) · text-2xl 24px (bảng 14rem) · text-3xl 30px (điện thoại). */
+     (bảng ≥ 1600px) · text-2xl 24px (bảng hẹp) · text-3xl 30px (điện thoại). */
   --text-prop: .90625rem;      /* 14.5px nhãn + giá trị ô thuộc tính */
   --text-title-phone: 2rem;    /* 32px   tiêu đề "Lập biểu đồ" màn chào điện thoại (mockup M1) */
   --text-card: .9375rem;       /* 15px   tiêu đề thẻ bảng phải (`.card-heading`) */
@@ -632,7 +632,7 @@ svg { font-family: var(--font-chart); }
 }
 
 /*
- * ★ BẢN CÔNG KHAI (Hưng 2026-10-15, STATUS §5 #68–72): `data-mobile="sides"` — cột GỌN đứng HAI BÊN, cao TRỌN
+ * ★ BẢN CÔNG KHAI, và thẻ "Bầu trời" ở cả hai bản từ 2026-12-28 (Hưng 2026-10-15, STATUS §5 #68–72, #98): `data-mobile="sides"` — cột GỌN đứng HAI BÊN, cao TRỌN
  *   biểu đồ, 13 dòng dàn đều, chữ 15px (`COMPACT_SIDE`), trong RÃNH lưới riêng (không đè lên hình). Khung bodygraph
  *   công khai SÁT HÌNH từ #72 (`hdkit.public.json`, `extract-artworks.mjs`) nên cột chỉ cần đứng cạnh, khe 12px
  *   (điện thoại 8px). Một cột (thẻ "Bầu trời", "Chỉ transit") ⇒ KHÔNG rãnh trái: hình đứng giữa phần còn lại nên lề
@@ -684,12 +684,11 @@ svg { font-family: var(--font-chart); }
 }
 
 /*
- * ★ Chữ CỘT SỐ hành tinh — bản công khai (Hưng 2026-10-15, STATUS §5 #71): GIỮ phông hệ thống (đã so 10 phông tự
- *   host, Hưng thấy SF Pro hệ thống vẫn đẹp hơn), chỉ số NÉT MẢNH 400 thay 500 ("thô") và số ĐỀU CỘT. Chỉ chạm chữ
- *   số (`font-weight="500"`) — nhãn viên 700 và dòng ngày giờ giữ nguyên. Lớp `.pc-font` chỉ gắn khi
- *   `PUBLIC_EDITION` (`PlanetColumn.tsx`) ⇒ bản đầy đủ không đổi.
+ * ★ Chữ CỘT SỐ hành tinh — cả hai bản: phông hệ thống (đã so 10 phông tự host 2026-10-15, Hưng thấy SF Pro hệ thống vẫn
+ *   đẹp hơn), nét 500, số ĐỀU CỘT. Bản công khai từng dùng nét mảnh 400 (STATUS §5 #71); Hưng đổi lại 500 ngày
+ *   2026-12-28 (#98) sau khi so cạnh nhau: ở cỡ điện thoại ~13px nét mảnh nhạt đi, nhất là số đỏ.
  */
-.pc-font text[font-weight="500"] { font-weight: 400; font-variant-numeric: tabular-nums; }
+.pc-font text[font-weight="500"] { font-variant-numeric: tabular-nums; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; scroll-behavior: auto !important; }

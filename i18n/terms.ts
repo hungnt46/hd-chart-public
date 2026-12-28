@@ -157,8 +157,8 @@ export const channelShortName = (name: string): string =>
   name.replace(/^(Kênh|Channel of)\s+/i, '');
 
 /**
- * Dạng xác định NGẮN cho ô bảng hẹp (bảng Ảnh hưởng hành tinh): "Chia Tách Hai",
- * "Đơn" thay vì "Dạng Chia Tách Hai", "Dạng Xác Định Đơn". Tiếng Anh: "Triple Split".
+ * Dạng xác định NGẮN cho ô bảng hẹp (bảng Ảnh hưởng hành tinh): "Chia Tách Đôi",
+ * "Đơn" thay vì "Dạng Chia Tách Đôi", "Dạng Xác Định Đơn". Tiếng Anh: "Triple Split".
  */
 export const definitionShortName = (definition: Definition, lang: Lang): string =>
   lang === 'vi'

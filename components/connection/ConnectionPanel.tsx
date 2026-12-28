@@ -80,8 +80,8 @@ export function ConnectionPanel({ chart }: ConnectionPanelProps): JSX.Element {
   }, [chart, saved]);
 
   return (
-    <section className="card p-4" data-testid="connection-panel">
-      <h2 className="card-heading mb-2">{t('conn.heading')}</h2>
+    <section className="panel panel-first" data-testid="connection-panel">
+      <h2 className="panel-heading mb-1.5">{t('conn.heading')}</h2>
 
       {saved === null ? (
         <div className="mt-3 h-[4.25rem] animate-pulse rounded-lg bg-sunken" data-testid="connection-loading" aria-hidden="true" />
@@ -108,11 +108,11 @@ export function ConnectionPanel({ chart }: ConnectionPanelProps): JSX.Element {
             <strong data-testid="connection-theme">{t(`connTheme.${conn.themeIndex}` as UiKey)}</strong>
           </p>
 
-          <ul className="flex flex-wrap gap-2 text-xs">
+          <ul className="text-sm">
             {COMPOSITION_STATES.map(s => (
               <li key={s} data-conn-count={s}
-                  className="chip">
-                {t(`connState.${s}` as UiKey)}: <strong>{conn.counts[s]}</strong>
+                  className="flex justify-between border-t border-line py-1.5 tabular-nums first:border-t-0">
+                {t(`connState.${s}` as UiKey)} <strong>{conn.counts[s]}</strong>
               </li>
             ))}
           </ul>

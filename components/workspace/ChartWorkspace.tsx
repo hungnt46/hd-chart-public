@@ -510,7 +510,7 @@ export function ChartWorkspace({ chart, utcDate, value, resolution, view, setVie
       <TransitResults result={transit} />
       {tr.ut && <NextUp jdRef={dateUTToJd(tr.ut)} />}
     </>
-  ) : xemCycle ? <section className="card px-5 py-4"><CycleResult cc={cycle} zone={resolution.zone} /></section> : null;
+  ) : xemCycle ? <section className="panel"><CycleResult cc={cycle} zone={resolution.zone} /></section> : null;
 
   /*
    * Bảng phải 20rem ở MỌI chế độ — 14rem làm chữ xuống dòng nhiều (bản công khai 2026-10-15, STATUS §5 #72; bản đầy đủ
@@ -529,13 +529,13 @@ export function ChartWorkspace({ chart, utcDate, value, resolution, view, setVie
     */}
     <div className="grid grid-cols-1 gap-3 sm:max-wide:gap-3.5 wide:grid-cols-[minmax(0,1fr)_var(--rail)] wide:items-start [--rail:20rem] min-[100rem]:[--rail:23.75rem]">
       {/* Bảng phải — `contents` dưới 1400px để các mảnh xếp vào luồng chính. */}
-      <div className="contents wide:sticky wide:top-[calc(var(--topbar-h)+.75rem)] wide:col-start-2 wide:row-start-1 wide:flex wide:max-h-[calc(var(--vh100)-var(--topbar-h)-.75rem)] wide:flex-col wide:gap-3 wide:overflow-y-auto wide:pb-3">
+      <div className="contents wide:sticky wide:top-[calc(var(--topbar-h)+.75rem)] wide:col-start-2 wide:row-start-1 wide:flex wide:max-h-[calc(var(--vh100)-var(--topbar-h)-.75rem)] wide:flex-col wide:gap-3.5 wide:overflow-y-auto wide:pb-3 wide:-mx-1 wide:px-1">
         {identity && !identityBelow && <div className="order-1 min-w-0">{identity}</div>}
         {(view === 'transit' || view === 'cycle' || view === 'connection') && (
-          <div className="order-2 min-w-0 space-y-2.5">
+          <div className="order-2 min-w-0 space-y-3.5">
             {view === 'transit' && (
-              <section className="card px-5 py-4" data-testid="transit-panel" aria-labelledby="transit-when-h">
-                <h2 id="transit-when-h" className="card-heading mb-2.5">{t('transit.when')}</h2>
+              <section className="panel panel-first" data-testid="transit-panel" aria-labelledby="transit-when-h">
+                <h2 id="transit-when-h" className="panel-heading mb-2">{t('transit.when')}</h2>
                 <TransitControls s={tr} />
               </section>
             )}
@@ -545,7 +545,7 @@ export function ChartWorkspace({ chart, utcDate, value, resolution, view, setVie
         )}
         {/* Điện thoại: thẻ danh tính + Lưu ngay dưới biểu đồ (#96) — đứng SAU điều khiển trong DOM để Tab đi đúng thứ tự thấy. */}
         {identity && identityBelow && <div className="order-4 min-w-0">{identity}</div>}
-        {summary && <div className="order-4 min-w-0 space-y-2.5" data-testid="view-summary">{summary}</div>}
+        {summary && <div className="order-4 min-w-0 space-y-3.5" data-testid="view-summary">{summary}</div>}
         {/* Tab Transit: bảng phải chỉ bốn thẻ của transit, như proposal (Hưng 2026-09-25, 7b). */}
         {view !== 'transit' && (
           <ChartFacts chart={chart} utcDate={utcDate} resolution={resolution} lookup={!PUBLIC_EDITION} className="order-5 min-w-0" />

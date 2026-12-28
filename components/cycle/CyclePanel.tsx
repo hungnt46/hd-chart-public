@@ -97,22 +97,22 @@ export function CyclePanel({ chart, jdBirthUT, onOpen, zone, showResult = true }
   }, [chart, jdBirthUT, list, open, onOpen]);
 
   return (
-    <section className="card p-4" data-testid="cycle-panel">
-      <h2 className="card-heading mb-2">{t('cycle.heading')}</h2>
+    <section className="panel panel-first" data-testid="cycle-panel">
+      <h2 className="panel-heading mb-1.5">{t('cycle.heading')}</h2>
       <p className="hint mt-1">{mode === 'ut' ? t('cycle.note.ut') : t('cycle.note.local', { zone: zone ?? 'UTC' })}</p>
 
       {err && <Notice tone="danger" className="mt-3" testId="cycle-error">{err}</Notice>}
 
       {list && (
-        <ul className="mt-3 space-y-1.5">
+        <ul className="mt-2">
           {list.rows.map(r => {
             const active = open !== null && rowId(open) === rowId(r);
             return (
-              <li key={rowId(r)} data-cycle={rowId(r)}>
+              <li key={rowId(r)} data-cycle={rowId(r)} className="last:*:border-b-0">
                 <button type="button" aria-expanded={active}
                         onClick={() => void choose(r)} data-testid="cycle-open"
-                        className={`flex min-h-11 w-full flex-wrap items-baseline justify-between gap-x-3 rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
-                          active ? 'border-ink bg-ink text-white' : 'border-line hover:bg-subtle'}`}>
+                        className={`flex min-h-11 w-full flex-wrap items-baseline justify-between gap-x-3 px-2 py-2 text-left text-sm transition-colors ${
+                          active ? 'rounded-lg bg-ink text-white' : 'border-b border-line hover:bg-sunken'}`}>
                   <span className="font-medium">{t(kindLabel(r))}</span>
                   <span className={`text-xs tabular-nums ${active ? 'text-white/80' : 'text-ink-2'}`}>{fmt(r.jdUT)}</span>
                 </button>
@@ -137,7 +137,7 @@ export function CycleResult({ cc, zone }: { cc: CycleChart; zone?: string }): JS
   const fmt = (jd: number) => momentLabel(jd, mode, zone, lang);
   return (
     <div className="space-y-3" data-testid="cycle-result" data-cycle-open={rowId(cc)}>
-      <h3 className="card-heading mb-2">{t('cycle.chartOf', { name: t(kindLabel(cc)) })}</h3>
+      <h3 className="panel-heading mb-1.5">{t('cycle.chartOf', { name: t(kindLabel(cc)) })}</h3>
 
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
         <dt className="text-ink-2">{t('cycle.moment')}</dt>
@@ -148,10 +148,10 @@ export function CycleResult({ cc, zone }: { cc: CycleChart; zone?: string }): JS
         <dd data-testid="cycle-cross">{cc.cycle.cross ? crossDisplayName(cc.cycle.cross, lang) : '—'}</dd>
       </dl>
 
-      <ul className="flex flex-wrap gap-2 text-xs">
+      <ul className="text-sm">
         {CYCLE_COMPOSITION_STATES.map(s => (
-          <li key={s} data-cycle-count={s} className="chip">
-            {t(`cycleState.${s}` as UiKey)}: <strong>{cc.counts[s]}</strong>
+          <li key={s} data-cycle-count={s} className="flex justify-between border-t border-line py-1.5 tabular-nums first:border-t-0">
+            {t(`cycleState.${s}` as UiKey)} <strong>{cc.counts[s]}</strong>
           </li>
         ))}
       </ul>

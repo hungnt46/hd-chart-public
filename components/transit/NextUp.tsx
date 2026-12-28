@@ -51,8 +51,8 @@ export function NextUp({ jdRef, className = '' }: { jdRef: number; className?: s
     </li>
   );
   return (
-    <section className={`card px-5 py-4 ${className}`} data-testid="next-up" aria-labelledby="next-h">
-      <h2 id="next-h" className="card-heading mb-1.5">{t('next.heading')}</h2>
+    <section className={`panel ${className}`} data-testid="next-up" aria-labelledby="next-h">
+      <h2 id="next-h" className="panel-heading mb-1">{t('next.heading')}</h2>
       <ul className="text-sm">
         {next.line && row(next.line, 'next.line', 'line')}
         {next.gate && row(next.gate, 'next.gate', 'gate')}

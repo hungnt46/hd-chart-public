@@ -56,6 +56,20 @@ export function authorityName(authority: Authority, type: HdType, lang: Lang, t:
   return term('authorities', authority, lang) ?? authorityLabel(authority, type);
 }
 
+/**
+ * Thẩm quyền trong ô ĐÃ có nhãn "Thẩm quyền" (lá bài của bảng phải — Hưng chốt 2026-12-28): phần trong ngoặc nếu có
+ * ("Đám Rối Mặt Trời" — đúng thuật ngữ gốc Solar Plexus), không thì bỏ tiền tố "Thẩm Quyền ". Tên đầy đủ
+ * (`authorityName`) giữ cho chỗ không có nhãn, tệp CSV và trình đọc màn hình.
+ */
+export function authorityValue(authority: Authority, type: HdType, lang: Lang, t: T): string {
+  const full = authorityName(authority, type, lang, t);
+  return lang === 'en' ? full : /\(([^()]+)\)\s*$/.exec(full)?.[1] ?? full.replace(/^Thẩm Quyền\s+/, '');
+}
+
+/** Dạng xác định trong ô đã có nhãn "Dạng xác định": bỏ chữ "Dạng" (Hưng 2026-12-28) — "Chia Tách Ba", "Xác Định Đơn". */
+export const definitionValue = (definition: Definition, lang: Lang): string =>
+  definitionName(definition, lang).replace(/^Dạng\s+/, '');
+
 /** Chiến lược — suy từ Type (`strategyOf`). Thuần Việt như Authority, không chêm tiếng Anh. */
 export const strategyName = (type: HdType, lang: Lang): string =>
   term('strategies', strategyOf(type), lang) ?? strategyOf(type);
@@ -143,8 +157,8 @@ export const channelShortName = (name: string): string =>
   name.replace(/^(Kênh|Channel of)\s+/i, '');
 
 /**
- * Dạng xác định NGẮN cho ô bảng hẹp (bảng Ảnh hưởng hành tinh): "Chia Tách",
- * "Đơn" thay vì "Dạng Chia Tách", "Dạng Xác Định Đơn". Tiếng Anh: "Triple Split".
+ * Dạng xác định NGẮN cho ô bảng hẹp (bảng Ảnh hưởng hành tinh): "Chia Tách Hai",
+ * "Đơn" thay vì "Dạng Chia Tách Hai", "Dạng Xác Định Đơn". Tiếng Anh: "Triple Split".
  */
 export const definitionShortName = (definition: Definition, lang: Lang): string =>
   lang === 'vi'

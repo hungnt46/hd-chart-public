@@ -235,24 +235,23 @@ export function NowTransitWorkspace(): JSX.Element {
   return (
     <div className="space-y-3" data-testid="now-workspace">
       <div className="grid grid-cols-1 gap-3 wide:grid-cols-[minmax(0,1fr)_20rem] wide:items-start min-[100rem]:grid-cols-[minmax(0,1fr)_23.75rem]">
-        <div className="contents wide:sticky wide:top-[calc(var(--topbar-h)+.625rem)] wide:col-start-2 wide:row-start-1 wide:flex wide:flex-col wide:gap-2.5">
-          <section className="order-2 card px-5 py-4" data-testid="transit-panel" aria-labelledby="now-when-h">
-            <h2 id="now-when-h" className="card-heading mb-2.5">{t('transit.when')}</h2>
+        <div className="contents wide:sticky wide:top-[calc(var(--topbar-h)+.625rem)] wide:col-start-2 wide:row-start-1 wide:flex wide:flex-col wide:gap-3.5">
+          <section className="order-2 pt-1" data-testid="transit-panel" aria-labelledby="now-when-h">
+            <h2 id="now-when-h" className="panel-heading mb-2">{t('transit.when')}</h2>
             <TransitControls s={s} />
           </section>
           {day && (
-            <section className="order-4 card px-5 py-4" aria-labelledby="now-ch-h" data-testid="now-channels">
-              <h3 id="now-ch-h" className="card-heading mb-1 flex justify-between gap-2">
-                <span>{t('now.channels')}</span>
-                <span className="font-normal text-ink-3 tabular-nums">{channels.length}</span>
+            <section className="order-4 panel" aria-labelledby="now-ch-h" data-testid="now-channels">
+              <h3 id="now-ch-h" className="panel-heading mb-1">
+                {t('now.channels')} <span className="font-normal tabular-nums text-ink-2">· {channels.length}</span>
               </h3>
               {channels.length ? (
                 <ul className="text-sm">
                   {channels.map(({ ch, pair }) => {
                     const name = channelName(ch.id, lang);
                     return (
-                      <li key={ch.id} className="flex items-center gap-3 py-1.5" data-now-channel={pair.join('-')}>
-                        <span className="min-w-[3.375rem] shrink-0 rounded-lg bg-sunken px-2 py-1 text-center font-semibold tabular-nums">{pair.join('–')}</span>
+                      <li key={ch.id} className="flex items-baseline gap-3 py-0.5" data-now-channel={pair.join('-')}>
+                        <span className="w-13 shrink-0 font-semibold tabular-nums">{pair.join('–')}</span>
                         <span className="truncate" title={name}>{channelShortName(name)}</span>
                       </li>
                     );

@@ -2,31 +2,33 @@
 /**
  * Bảng thuộc tính của chart — `data-testid="chart-summary"`.
  *
- * ★ Giao diện D (Hưng duyệt 2026-10-04, docs/PLAN-giao-dien-D.md): thẻ Type (tiêu
- *   đề lớn "Người Kiến Tạo", dòng dưới "Generator", rồi Chiến lược · Thẩm quyền ·
- *   Dạng xác định · Hồ sơ) · thẻ Thập tự (tên Việt đậm / tên Anh + bộ cổng) ·
- *   Trung tâm xác định (chip có ô màu) · Kênh · dòng UTC + "Tra cứu chi tiết →".
- *   Thẻ đầu đứng ĐẦU bảng phải — không nút nào chen lên trên nó (luật hướng A).
+ * ★ LÁ BÀI (Hưng chốt 2026-12-28 trên ảnh so nhiều mẫu, STATUS §5 #101 — thay chồng thẻ bo tròn của Aura): một
+ *   khối vàng bo tròn duy nhất — Hồ sơ lớn · Type · Chiến lược · Thẩm quyền · Dạng xác định · Thập tự, bốn góc là
+ *   bốn cổng của Thập tự (trên: Personality mực; dưới: Design đỏ; ☉ trái, ⊕ phải). Bên dưới KHÔNG hộp, ngăn bằng kẻ
+ *   mảnh: trung tâm xác định (dáng + màu như biểu đồ) · kênh (thanh hai nửa + tên) · dòng UTC.
+ *   Đừng thêm hoạ tiết vào lá bài: bản có mặt trời, tia nắng, khung khấc góc đã bị bác ("chỉnh quá tay").
  *
- * ★ Thứ bậc đổi 2026-09-25 (audit F11): trước đây dòng ĐẦU là bản ghi kỹ thuật
- *   "UT … · offset … · nguồn iana", đứng trên cả Type. Nay Type đứng đầu, bản ghi
- *   quy đổi giờ xuống cuối, chữ nhỏ. Bản ghi đó VẪN luôn hiện và LUÔN là UT (luật ngoại lệ của
- *   công tắc giờ, STATUS §5 #18) — nó là trường `utIso` duy nhất ảnh hưởng kết
- *   quả, không được giấu sau một nút.
+ * ★ Bản ghi quy đổi giờ (UTC) xuống cuối, chữ nhỏ, nhưng VẪN luôn hiện và LUÔN là UT (luật ngoại lệ của
+ *   công tắc giờ, STATUS §5 #18) — nó là trường `utIso` duy nhất ảnh hưởng kết quả, không được giấu sau một nút.
  *
  * `data-field` mang NHÃN đang hiện (theo ngôn ngữ) — e2e đọc ô bằng nhãn đó.
  */
-import type { JSX, ReactNode } from 'react';
+import { Fragment, type JSX } from 'react';
 import type { RaveChart } from '../../calc-core/rave/chart.js';
+import { Body, DEFINING_BODIES_STANDARD } from '../../calc-core/ephemeris/bodies.js';
+import { gateActivationSources } from '../../calc-core/rave/derive/activation-source.js';
 import type { UTResolution } from '../../lib/time/resolveUT.js';
 import { useLanguage } from '../../i18n/ui/LanguageProvider.js';
 import type { UiKey } from '../../i18n/ui/index.js';
 import {
-  authorityName, centerShortName, crossDisplayName, crossParts, definitionName, profileName,
-  strategyName, typeName, typeParts,
+  authorityName, authorityValue, centerShortName, channelShortName, crossDisplayName, crossParts, definitionName,
+  definitionValue, profileName, strategyName, typeName, typeParts,
 } from '../../i18n/terms.js';
 import { useMedia } from './ChartCanvas.js';
 import { Icon } from '../ui/Icon.js';
+import { CENTER_ORDER, CenterMark, ChannelMark } from '../bodygraph/FactMarks.js';
+import { THEMES } from '../bodygraph/theme.js';
+import { PlanetGlyph } from '../glyphs/PlanetGlyph.js';
 import { PUBLIC_EDITION } from '../../lib/edition.js';
 import { CreditInfo } from '../shell/AboutCredits.js';
 /* Tên kênh là DỮ KIỆN chuẩn (hd-names), không sau cờ nội dung — Hưng chốt 2026-09-28. */
@@ -61,7 +63,7 @@ export function ChartFacts({ chart, utcDate, resolution, lookup = true, classNam
   className?: string;
 }): JSX.Element {
   const { lang, t } = useLanguage();
-  /* Điện thoại (mockup M3): dòng kênh BẤM được (› dẫn tới tab Kênh của Tra cứu) và thẻ "Tra cứu chi tiết · N cổng ›". */
+  /* Điện thoại: lối xuống Tra cứu là một dòng riêng "Tra cứu chi tiết · N cổng ›"; máy tính là link cuối bảng. */
   const phone = useMedia('(max-width: 639.98px)');
   const channels = [...chart.definedChannels]
     .map(ch => ({ ch, pair: [...ch.gates].sort((a, b) => a - b) }))
@@ -81,104 +83,112 @@ export function ChartFacts({ chart, utcDate, resolution, lookup = true, classNam
 
   const type = typeParts(chart.type, lang);
   const cross = chart.cross ? crossParts(chart.cross, lang) : null;
-  /*
-   * Hồ sơ: CHỈ cặp số ("2/4" — tiếng Anh "2 / 4"), bỏ tên hồ sơ (Aura, Hưng chốt 2026-10-21, mục B7: tên đầy đủ
-   * làm thẻ Type cao thêm ba dòng). `profileName` (tên kèm tiếng Anh trong ngoặc) giữ nguyên cho chỗ khác dùng.
-   */
+  /* Hồ sơ: CHỈ cặp số ("2/4" — tiếng Anh "2 / 4"), bỏ tên hồ sơ (Hưng chốt 2026-10-21, mục B7). */
   const profile = profileName(chart.profile, lang).split(' - ')[0]!;
-  const props: [string, ReactNode][] = [
-    [t('prop.strategy'), strategyName(chart.type, lang)],
-    [t('prop.authority'), authorityName(chart.authority, chart.type, lang, t)],
-    [t('prop.definition'), definitionName(chart.definition, lang)],
-    [t('prop.profile'), profile],
+  const [lineP, lineD] = profile.split('/') as [string, string];
+  const design = { color: THEMES.classic.design };
+  /** [nhãn, giá trị, tên đầy đủ khi giá trị đã rút gọn] */
+  const props: [string, string, string][] = [
+    [t('prop.strategy'), strategyName(chart.type, lang), strategyName(chart.type, lang)],
+    [t('prop.authority'), authorityValue(chart.authority, chart.type, lang, t), authorityName(chart.authority, chart.type, lang, t)],
+    [t('prop.definition'), definitionValue(chart.definition, lang), definitionName(chart.definition, lang)],
   ];
+  const sources = gateActivationSources(chart, DEFINING_BODIES_STANDARD);
+  const centers = CENTER_ORDER.filter(id => chart.definedCenters.has(id));
+  const Corner = ({ i }: { i: 0 | 1 | 2 | 3 }) => (
+    <span className={`display absolute grid justify-items-center gap-0.5 text-2xl leading-none tracking-normal tabular-nums ${
+      ['left-3 top-3', 'right-3 top-3', 'bottom-3 left-3', 'bottom-3 right-3'][i]!}`} style={i > 1 ? design : undefined}>
+      {chart.cross!.gates[i]}
+      <PlanetGlyph body={i % 2 ? Body.Earth : Body.Sun} className="text-base" />
+    </span>
+  );
 
   return (
     /*
-     * ★ Aura (Hưng duyệt 2026-10-21, artboard `Chart-HeaderC`): thẻ Type nền `sun` — tiêu đề
-     *   Newsreader "Người Kiến Tạo", dòng dưới "Generator", rồi Chiến lược · Thẩm quyền · Dạng xác
-     *   định · Hồ sơ với NHÃN chữ hoa `dawn` TRÊN giá trị · thẻ Thập tự (tên Newsreader / tên Anh +
-     *   bộ cổng) · Trung tâm xác định · N (viên) · Kênh · N (viên cặp cổng) · dòng UTC.
-     * ★ `@container`: dáng theo bề ngang CỦA BẢNG, không theo màn — bảng hẹp
-     *   ⇒ tiêu đề 24px, thuộc tính một cột; ≥ 17rem ⇒ hai cột; ≥ 20rem ⇒ tiêu đề 34px, đệm 24.
-     *   Điện thoại (artboard `Chart-Mobile`): đệm 20, tiêu đề 30px. ≥ 40rem (bảng rơi xuống dưới biểu đồ:
-     *   tablet và 1024–1399px, artboard `Tablet`): LƯỚI 2 cột — Type chiếm hai hàng (tiêu đề 32px), Thập tự
-     *   và Trung tâm bên phải, Kênh trải 2 cột; bản công khai in Trung tâm / Kênh thành MỘT dòng chữ.
+     * ★ `@container`: dáng theo bề ngang CỦA BẢNG, không theo màn. Bảng < 40rem (bảng phải máy tính, điện thoại):
+     *   một cột. ≥ 40rem (bảng rơi xuống dưới biểu đồ — tablet và 1024–1399px): lá bài 22rem bên trái, các mục
+     *   còn lại xếp cột bên phải.
      */
     <div className={`@container ${className}`} data-testid="chart-summary">
-    <div className="space-y-3 @min-[40rem]:grid @min-[40rem]:grid-cols-2 @min-[40rem]:items-start @min-[40rem]:gap-3.5 @min-[40rem]:space-y-0">
-    <section className="card card-sun p-5 sm:@min-[20rem]:px-6 sm:@min-[20rem]:py-[1.375rem] sm:@min-[40rem]:px-[1.375rem] @min-[40rem]:row-span-2" aria-labelledby="facts-h">
+    <div className="grid grid-cols-1 gap-x-8 gap-y-3.5 @min-[40rem]:grid-cols-[22rem_minmax(0,1fr)] @min-[40rem]:grid-rows-[auto_auto_1fr]">
+    <section className="type-card min-w-0 @min-[40rem]:row-span-3 @min-[40rem]:self-start" aria-labelledby="facts-h">
       <h2 id="facts-h" className="sr-only">{t('facts.heading')}</h2>
-      {/* Hưng chốt: tiêu đề lớn là Type, dòng dưới tên Anh — KHÔNG nhãn "Type". */}
-      <p className="display text-2xl leading-[1.05] max-sm:text-3xl sm:@min-[20rem]:text-[length:var(--text-type)] sm:@min-[40rem]:text-[length:var(--text-type-md)]"
-         data-field={t('prop.type')}>{type.main}</p>
-      {type.sub && <p className="mt-1 text-sm text-ink-2" data-testid="type-sub">{type.sub}</p>}
+      <div className="type-card-in">
+        {chart.cross && (
+          /* Bốn góc chỉ để NHÌN — bộ cổng đọc được bằng chữ ở mục Thập tự bên dưới. */
+          <div aria-hidden="true"><Corner i={0} /><Corner i={1} /><Corner i={2} /><Corner i={3} /></div>
+        )}
+        {/* Thứ tự đọc: Type trước, Hồ sơ sau; nhìn thì Hồ sơ đứng trên (`order`). */}
+        <div className="order-2 px-0.5">
+          {/* `<wbr>`: tên tiếng Anh viết liền ("ManifestingGenerator", chữ của calc-core) gãy được thành hai dòng. */}
+          <p className="display mt-2 text-balance text-3xl leading-[1.05] @min-[19rem]:text-[length:var(--text-type)]"
+             data-field={t('prop.type')}>
+            {type.main.split(/(?<=[a-z])(?=[A-Z])/).map((w, i) => <Fragment key={w}>{i > 0 && <wbr />}{w}</Fragment>)}
+          </p>
+          {type.sub && <p className="mt-1.5 text-sm" data-testid="type-sub">{type.sub}</p>}
+        </div>
+        <p className="display order-1 px-14 pt-[1.625rem] text-[length:var(--text-profile)] leading-none">
+          <span className="sr-only">{t('prop.profile')}: </span>
+          <span data-field={t('prop.profile')}>{lineP}<span className="text-ink-3">/</span><span style={design}>{lineD}</span></span>
+        </p>
 
-      <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-3 @min-[17rem]:grid-cols-2">
-        {props.map(([k, v]) => (
-          <div key={k} className="min-w-0">
-            <dt className="card-heading">{k}</dt>
-            <dd className="mt-0.5 text-[length:var(--text-card)] leading-snug" data-field={k}>{v}</dd>
-          </div>
-        ))}
-      </dl>
+        <dl className="order-3 mt-4 grid gap-2 px-3.5 pb-4 leading-snug">
+          {props.map(([k, v, full]) => (
+            <div key={k}>
+              <dt className="text-ui text-ink-2">{k}</dt>
+              <dd className="text-[length:var(--text-card)] font-medium" data-field={k} title={full === v ? undefined : full}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {cross && (
+          <section className="order-4 grid min-h-20 place-items-center border-t border-ink/30 px-14 py-3" aria-labelledby="cross-h">
+            <div>
+              <h3 id="cross-h" className="sr-only">{t('prop.cross')}</h3>
+              <div data-field={t('prop.cross')}>
+                <p className="display text-balance text-xl leading-tight tracking-normal">{cross.name}</p>
+                {cross.en && <p className="mt-1 text-balance text-ui leading-snug text-ink-2">{cross.en}</p>}
+                <p className="sr-only">{cross.gates}</p>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
     </section>
 
-    {cross && (
-      <section className="card px-5 py-[1.125rem] sm:@min-[20rem]:px-6 sm:@min-[40rem]:px-[1.375rem]" aria-labelledby="cross-h">
-        <h3 id="cross-h" className="card-heading mb-1.5">{t('prop.cross')}</h3>
-        <div data-field={t('prop.cross')}>
-          <p className="display text-xl leading-tight tracking-normal">{cross.name}</p>
-          <p className="mt-1 text-sm text-ink-2">{[cross.en, cross.gates].filter(Boolean).join(' · ')}</p>
-        </div>
-      </section>
-    )}
-
-      <section className="card px-5 py-[1.125rem] sm:@min-[20rem]:px-6 sm:@min-[40rem]:px-[1.375rem]" aria-labelledby="centers-h">
-        <h3 id="centers-h" className="card-heading mb-2.5">
-          {t('facts.centers')} <span className="tabular-nums">· {chart.definedCenters.size}</span>
-        </h3>
-        {chart.definedCenters.size ? (
-          <>
-            <ul className={`flex flex-wrap gap-1.5 ${lookup ? '' : '@min-[40rem]:sr-only'}`}>
-              {[...chart.definedCenters].map(id => (
-                <li key={id} className="rounded-full border border-line-strong px-2.5 py-1 text-ui">{centerShortName(id, lang)}</li>
-              ))}
-            </ul>
-            {!lookup && (
-              <p className="hidden text-sm leading-relaxed @min-[40rem]:block" aria-hidden="true">
-                {[...chart.definedCenters].map(id => centerShortName(id, lang)).join(' · ')}
-              </p>
-            )}
-          </>
-        ) : <p className="text-ui">{t('summary.noCenters')}</p>}
+      <section className="min-w-0 pt-1 @min-[40rem]:pt-2" aria-labelledby="centers-h">
+        <h3 id="centers-h" className="panel-heading mb-1.5">{t('facts.centers', { n: centers.length })}</h3>
+        {centers.length ? (
+          <ul className="grid grid-cols-[auto_1fr] gap-x-5 gap-y-1.5 text-[length:var(--text-card)] leading-snug">
+            {centers.map(id => (
+              <li key={id} className="flex items-center gap-2" data-fact-center={id}><CenterMark id={id} />{centerShortName(id, lang)}</li>
+            ))}
+          </ul>
+        ) : <p className="text-ui text-ink-2">{t('summary.noCenters')}</p>}
       </section>
 
-      <section className="card px-5 py-[1.125rem] sm:@min-[20rem]:px-6 sm:@min-[40rem]:px-[1.375rem] @min-[40rem]:col-span-2" aria-labelledby="channels-h">
-        <h3 id="channels-h" className="card-heading mb-2.5">
-          {t('facts.channelsTitle')} <span className="tabular-nums">· {channels.length}</span>
-        </h3>
-        {channels.length > 0 && !lookup && (
-          <p className="hidden text-sm @min-[40rem]:block" aria-hidden="true">{channels.map(({ pair }) => pair.join('–')).join(' · ')}</p>
-        )}
+      <section className="panel min-w-0" aria-labelledby="channels-h">
+        <h3 id="channels-h" className="panel-heading mb-1">{t('facts.channelsTitle', { n: channels.length })}</h3>
         {channels.length > 0 && (
-          <ul className={`flex flex-wrap gap-1.5 ${lookup ? '' : '@min-[40rem]:sr-only'}`}>
+          <ul className="text-[length:var(--text-card)] leading-snug">
             {channels.map(({ ch, pair }) => {
-              /* Tên kênh (dữ kiện) ở `title` + nhãn truy cập — viên chỉ in cặp cổng như artboard. */
               const name = channelName(ch.id, lang);
-              const label = pair.join('–');
-              const cls = 'inline-flex min-h-7 items-center rounded-full bg-sunken px-2.5 text-ui tabular-nums';
+              const row = (
+                <>
+                  <span className="w-6 shrink-0 text-right font-semibold tabular-nums">{pair[0]}</span>
+                  <ChannelMark left={sources.get(pair[0]!)!} right={sources.get(pair[1]!)!} />
+                  <span className="w-6 shrink-0 font-semibold tabular-nums">{pair[1]}</span>
+                  <span className="min-w-0 pl-1">{channelShortName(name)}</span>
+                </>
+              );
               return (
-                /* Có Tra cứu (bản đầy đủ) ⇒ viên BẤM được, dẫn tới tab Kênh của Tra cứu. */
-                <li key={ch.id}>
+                /* Có Tra cứu (bản đầy đủ) ⇒ dòng BẤM được, dẫn tới tab Kênh của Tra cứu: 44px cảm ứng, 28px chuột. */
+                <li key={ch.id} title={name}>
                   {lookup ? (
-                    /* Vùng bấm 44px ở cảm ứng / < 640px, 28px với chuột — viên nhìn vẫn 28px (span bên trong). */
                     <button type="button" onClick={openChannels} data-testid={`facts-channel-${pair.join('-')}`}
-                            title={name} aria-label={`${label} · ${name}`}
-                            className="group inline-flex min-h-11 items-center mouse:min-h-7">
-                      <span className={`${cls} group-hover:bg-line`}>{label}</span>
-                    </button>
-                  ) : <span className={cls} title={name}>{label}<span className="sr-only"> · {name}</span></span>}
+                            aria-label={`${pair.join('–')} · ${name}`}
+                            className="flex min-h-11 w-full items-center gap-2 rounded-lg text-left hover:bg-sunken mouse:min-h-7">{row}</button>
+                  ) : <span className="flex min-h-7 items-center gap-2">{row}</span>}
                 </li>
               );
             })}
@@ -186,9 +196,10 @@ export function ChartFacts({ chart, utcDate, resolution, lookup = true, classNam
         )}
       </section>
 
+      <div className="panel min-w-0">
       {lookup && phone && (
         <button type="button" onClick={openDetails} data-testid="open-details"
-                className="card flex min-h-13 @min-[40rem]:col-span-2 w-full items-center justify-between px-5 text-left text-[length:var(--text-input)] font-semibold">
+                className="-mt-3.5 mb-3 flex min-h-13 w-full items-center justify-between border-b border-line-strong text-left text-[length:var(--text-input)] font-semibold">
           {t('facts.lookupGates', { n: chart.definedGates.size })}
           <Icon name="chevronRight" size={18} className="text-ink-3" />
         </button>
@@ -197,8 +208,8 @@ export function ChartFacts({ chart, utcDate, resolution, lookup = true, classNam
       {/* Dòng cuối: bản ghi quy đổi giờ — luôn UT, xem ghi chú đầu tệp — và lối xuống Tra cứu. */}
       {/* `relative`: hộp ghi công (nút "i") neo vào CẢ dòng này, không vào nút 11px — neo vào nút thì hộp 250px
           tràn ngang màn điện thoại và bị bảng phải cắt. */}
-      <div className="relative px-2 text-ui leading-snug text-ink-2 sm:@min-[40rem]:text-xs @min-[40rem]:col-span-2">
-        <div className="flex flex-wrap items-center justify-between gap-x-3">
+      <div className="relative text-ui leading-snug text-ink-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           {/* Hưng 2026-09-25: bỏ "offset"/"nguồn iana", ngày–giờ cách bằng khoảng trắng, offset ghi "UTC +7".
               2026-09-29: bỏ luôn chữ "UTC" ở ĐẦU dòng — "UTC +7" ở cuối đã nói rõ đây là giờ UTC. */}
           <div className="flex items-center gap-3 tabular-nums">
@@ -226,6 +237,7 @@ export function ChartFacts({ chart, utcDate, resolution, lookup = true, classNam
             {t(`note.${n.code}` as UiKey, n.vars)}
           </p>
         ))}
+      </div>
       </div>
     </div>
     </div>

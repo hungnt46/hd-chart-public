@@ -21,7 +21,8 @@ import { calculateDayChart, calculateTransitChart, type DayChart, type TransitCh
 import type { EphemerisProvider } from '../../calc-core/ephemeris/provider.js';
 import { getBrowserEphemeris } from '../../lib/ephemeris/browser-client.js';
 import { useLanguage } from '../../i18n/ui/LanguageProvider.js';
-import { centerShortName, planetName } from '../../i18n/terms.js';
+import { centerShortName, channelShortName, planetName } from '../../i18n/terms.js';
+import { channelName } from '../../i18n/hd-names/index.js';
 import { DEFINING_BODIES_STANDARD, type Body } from '../../calc-core/ephemeris/bodies.js';
 import { PlanetGlyph } from '../glyphs/PlanetGlyph.js';
 import { CYCLE_COMPOSITION_STATES } from '../../calc-core/rave/cycle.js';
@@ -492,21 +493,27 @@ export function TransitResults({ result }: { result: TransitChart | null }): JSX
   const pairs = (list: readonly { id: number; gates: readonly number[] }[]) => list
     .map(c => ({ id: c.id, pair: [...c.gates].sort((a, b) => a - b) }))
     .sort((x, y) => x.pair[0]! - y.pair[0]! || x.pair[1]! - y.pair[1]!);
-  /* Hai THẺ như mockup hướng A: "transit nối thêm" và "mọi kênh của chart ghép". */
+  /* Hai MỤC như mockup hướng A (không hộp từ §5 #101): "transit nối thêm" và "mọi kênh của chart ghép". */
   return (
     <>
-    <section className="card px-5 py-4">
+    <section className="panel">
       <div data-testid="transit-new-channels">
-        <h3 className="card-heading mb-2.5">{t('transit.newChannels', { n: result.newChannels.length })}</h3>
+        <h3 className="panel-heading mb-1.5">{t('transit.newChannels', { n: result.newChannels.length })}</h3>
         {result.newChannels.length === 0 ? (
           <p className="text-ui text-ink-2">{t('transit.nothingNew')}</p>
         ) : (
           /* Sắp cổng tăng dần: bảng CHANNELS ghi lẫn `20-10` và `10-57`, hiện
              thô thì người đọc tưởng hai quy ước khác nhau. */
-          <ul className="flex flex-wrap gap-1.5">
-            {pairs(result.newChannels).map(c => (
-              <li key={c.id} className="rounded-lg bg-sunken px-2.5 py-1 text-sm font-semibold tabular-nums" data-transit-channel={c.pair.join('-')}>{c.pair.join('–')}</li>
-            ))}
+          <ul className="text-sm">
+            {pairs(result.newChannels).map(c => {
+              const name = channelName(c.id, lang);
+              return (
+                <li key={c.id} className="flex items-baseline gap-3 py-0.5" title={name} data-transit-channel={c.pair.join('-')}>
+                  <span className="w-13 shrink-0 font-semibold tabular-nums">{c.pair.join('–')}</span>
+                  <span className="min-w-0">{channelShortName(name)}</span>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
@@ -518,14 +525,14 @@ export function TransitResults({ result }: { result: TransitChart | null }): JSX
           : t('transit.newCenters', { list: '—' })}
       </p>
     </section>
-    <section className="card px-5 py-4">
+    <section className="panel">
       {/*
         ★ MỌI kênh của bản chồng, NHÓM theo từ vựng chu kỳ như ứng dụng tham chiếu (STATUS §4
         E2): Thoả hiệp · Kết nối cá nhân · Học hỏi · Bẩm sinh. Nhóm rỗng thì
         ẩn. Luật phân nhóm ở `calc-core/rave/transit.ts` (`channels`).
       */}
       <div data-testid="transit-channels">
-        <h3 className="card-heading mb-1">{t('transit.channels', { n: result.channels.length })}</h3>
+        <h3 className="panel-heading mb-0.5">{t('transit.channels', { n: result.channels.length })}</h3>
         {/* Proposal: nhãn nhóm bên trái, các cặp kênh ĐẬM bên phải nối bằng " · ". */}
         <dl className="text-sm">
           {CYCLE_COMPOSITION_STATES.filter(st => result.counts[st] > 0).map(st => (

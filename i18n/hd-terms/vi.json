@@ -25,7 +25,7 @@
  "definitions": {
   "None": "Dạng Không Xác Định",
   "Single": "Dạng Xác Định Đơn",
-  "Split": "Dạng Chia Tách",
+  "Split": "Dạng Chia Tách Hai",
   "TripleSplit": "Dạng Chia Tách Ba",
   "QuadrupleSplit": "Dạng Chia Tách Bốn"
  },

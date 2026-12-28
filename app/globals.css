@@ -113,8 +113,8 @@
   /* Aura (2026-10-21). */
   --text-brand: 1.375rem;      /* 22px   "Human Design" của chữ hiệu trên header */
   --text-site-menu: 1.75rem;   /* 28px   link trong bảng menu website (Newsreader) */
-  --text-type: 2.125rem;       /* 34px   tiêu đề Type ở thẻ `sun` (bảng ≥ 20rem) */
-  --text-type-md: 2rem;        /* 32px   tiêu đề Type khi bảng ≥ 40rem (tablet, artboard `Tablet`) */
+  --text-type: 2.375rem;       /* 38px   tên Type trên lá bài (bảng hẹp < 19rem: text-3xl) */
+  --text-profile: 2.875rem;    /* 46px   Hồ sơ "5/1" đầu lá bài */
   --text-now: 1.75rem;         /* 28px   tiêu đề thẻ "Bầu trời lúc này" */
   --text-lead: 1.125rem;       /* 18px   lời dẫn dưới tiêu đề màn chào */
   --text-welcome: 3rem;        /* 48px   tiêu đề màn chào máy tính (điện thoại 34px — text-4xl gần nhất: 36) */
@@ -392,8 +392,20 @@ svg { font-family: var(--font-chart); }
   /* Aura: thẻ trắng VIỀN `line` 1px, bo 22px, không bóng. Viền giữ 1px như viền trong suốt cũ
      (hướng D) — khung Illustrator là `.card`, đổi bề dày là ảnh tham chiếu lệch. */
   .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 1.375rem; }
-  /* Thẻ "phần của bạn" (thẻ Type): nền `sun`, không viền. */
-  .card-sun { background: var(--color-sun); border-color: var(--color-sun); }
+  /*
+   * ★ Bảng thông tin bên phải (Hưng chốt 2026-12-28, STATUS §5 #101 — "nhìn đỡ AI hơn"): CHỈ MỘT khối màu là LÁ BÀI
+   *   (`.type-card`: nền `sun`, bo 22px, viền mảnh lùi vào 8px, bốn góc là bốn cổng Thập tự). Mọi mục khác
+   *   KHÔNG hộp: `.panel` ngăn nhau bằng một kẻ mảnh, tiêu đề `.panel-heading` chữ thường.
+   */
+  .type-card { background: var(--color-sun); border-radius: 1.375rem; padding: .5rem; }
+  .type-card > .type-card-in {
+    position: relative; display: flex; flex-direction: column; border-radius: .875rem; text-align: center;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 55%, transparent);
+  }
+  .panel { border-top: 1px solid var(--color-line-strong); padding-top: .875rem; }
+  .panel-heading { font-size: .875rem; font-weight: 600; line-height: 1.35; color: var(--color-ink); }
+  /* Mục đứng ĐẦU trang (điều khiển ở điện thoại): kẻ của nó sát kẻ dưới header, đọc thành nét đôi (§5 #100). */
+  @media (max-width: 639.98px) { .panel-first { border-top: 0; padding-top: .25rem; } }
   /* Thẻ bảng phải (proposal `.A-card`): đệm 12/14px, tiêu đề 11px chữ hoa giãn .07em. */
   .card-title {
     font-size: var(--text-overline); font-weight: 600; letter-spacing: .07em; text-transform: uppercase;
@@ -406,10 +418,7 @@ svg { font-family: var(--font-chart); }
    * `card-title` (chữ hoa 11px) chỉ dành cho thẻ hẹp ở bảng phải.
    */
   .section-title { font-size: 1rem; font-weight: 600; line-height: 1.35; color: var(--color-ink); }
-  /*
-   * Tiêu đề thẻ ở BẢNG PHẢI — Aura (2026-10-21): NHÃN chữ hoa 12px/600 giãn .12em màu
-   * `dawn` ("TRUNG TÂM XÁC ĐỊNH · 7"). Trước (hướng D): 15px/700 chữ thường.
-   */
+  /* NHÃN chữ hoa 12px/600 giãn .12em màu `dawn` trên tiêu đề màn chào. Bảng phải không dùng nữa — xem `.panel-heading`. */
   .card-heading {
     font-size: .75rem; font-weight: 600; line-height: 1.35; letter-spacing: .12em; text-transform: uppercase;
     color: var(--color-dawn);

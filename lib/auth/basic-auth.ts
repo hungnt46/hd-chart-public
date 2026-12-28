@@ -23,9 +23,5 @@ export function checkBasicAuth(header: string | null, user: string, pass: string
   return okUser && okPass;
 }
 
-/**
- * Đường không cần mật khẩu: manifest + biểu tượng. Chrome tải manifest KHÔNG kèm
- * thông tin đăng nhập, bị 401 là mất nút "Cài ứng dụng" (G1). Hai thứ này
- * không chứa gì riêng tư.
- */
-export const PUBLIC_PATHS: readonly RegExp[] = [/^\/manifest\.webmanifest$/, /^\/icons\//];
+// Danh sách miễn mật khẩu dùng CHUNG với Worker trang riêng — một nguồn.
+export { PUBLIC_PATHS } from './basic-auth-web.js';

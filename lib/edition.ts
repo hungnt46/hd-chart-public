@@ -11,3 +11,11 @@
  * `e2e-public/` khoá điều đó.
  */
 export const PUBLIC_EDITION = process.env.NEXT_PUBLIC_HD_EDITION === 'public';
+
+/**
+ * Có service worker không (G1). Bản công khai: không. TRANG RIÊNG (`build:rieng`, STATUS §4 Đợt 9 · G4,
+ * `NEXT_PUBLIC_HD_SW=off`): không — Chrome KHÔNG gửi mật khẩu HTTP Basic đã nhớ khi tải script SW
+ * (đo 2026-10-16: `/sw.js` nhận 401, đăng ký hỏng), và yêu cầu đi qua SW có nguy cơ mất mật khẩu theo.
+ * Không SW thì `NowTransit` bỏ nấc chờ SW nhận quản trang (giống bản công khai).
+ */
+export const SERVICE_WORKER = !PUBLIC_EDITION && process.env.NEXT_PUBLIC_HD_SW !== 'off';

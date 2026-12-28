@@ -38,3 +38,6 @@ deploy/.env
 .env
 .env.*
 !deploy/.env.example
+
+# Trạng thái cục bộ của `wrangler dev` (miniflare) — ở mọi thư mục có wrangler.jsonc
+.wrangler/

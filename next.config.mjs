@@ -6,10 +6,17 @@
  * `_headers` của host, nên ở đây không khai `headers` để khỏi tưởng là có.
  */
 const PUBLIC_EDITION = process.env.NEXT_PUBLIC_HD_EDITION === 'public';
+/**
+ * ★ TRANG RIÊNG (`HD_STATIC_EXPORT=1`, lệnh `npm run build:rieng`, STATUS §4 Đợt 9 · G4): BẢN ĐẦY ĐỦ
+ *   cũng xuất tĩnh ra `out/`, để một Worker riêng phục vụ sau mật khẩu.
+ *   Chỉ đổi CÁCH XUẤT — giao diện vẫn là bản đầy đủ. Cache đi bằng `deploy/rieng/_headers`;
+ *   `middleware.ts` (G3) bị bỏ qua, mật khẩu do Worker lo. `npm run build` không đặt biến ⇒ y cũ.
+ */
+const STATIC_EXPORT = PUBLIC_EDITION || process.env.HD_STATIC_EXPORT === '1';
 
 /** @type {import('next').NextConfig} */
 export default {
-  ...(PUBLIC_EDITION ? { output: 'export' } : {}),
+  ...(STATIC_EXPORT ? { output: 'export' } : {}),
 
   // @swisseph/node là native addon — không bundle vào server build
   serverExternalPackages: ['@swisseph/node'],
@@ -41,7 +48,7 @@ export default {
    *    (ví dụ `semo_18.v2.se1`), không được ghi đè — nếu không trình duyệt cũ
    *    sẽ giữ bản cũ tới một năm.
    */
-  headers: PUBLIC_EDITION ? undefined : async () => {
+  headers: STATIC_EXPORT ? undefined : async () => {
     const immutable = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
     return [
       { source: '/ephe/:path*', headers: immutable },

@@ -656,7 +656,8 @@ svg { font-family: var(--font-chart); }
   /*
    * ★ Điện thoại: KHÔNG khung biểu đồ (Hưng 2026-10-22, STATUS §5 #89). Khung nền `paper` trùng màu nền trang (#85)
    *   nên chỉ còn là một đường viền + đệm 12px — bỏ đi để hình rộng thêm ~26px. (Khác #73 "B" Hưng bác 2026-10-15:
-   *   khi đó khung TRẮNG trên nền be khác màu.) Cả hai bản. Máy tính giữ khung (canh thẻ bảng phải, luật 8px).
+   *   khi đó khung TRẮNG trên nền be khác màu.) Cả hai bản. Máy tính / tablet cũng hết viền từ 2026-12-28 (#100),
+   *   ở đó giữ viền trong suốt 1px để số đo không đổi.
    *   Luật đứng NGOÀI @layer nên thắng tiện ích `border` / `rounded` của `ChartCanvas`.
    */
   [data-testid="chart-canvas"][data-full="false"] { padding: 0; border-width: 0; border-radius: 0; overflow: visible; }

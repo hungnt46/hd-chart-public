@@ -35,7 +35,7 @@ import { NextUp } from './NextUp.js';
 import dynamic from 'next/dynamic';
 import { Notice } from '../ui/Notice.js';
 import { dateUTToJd } from '../../calc-core/time/julian.js';
-import { PUBLIC_EDITION } from '../../lib/edition.js';
+import { PUBLIC_EDITION, SERVICE_WORKER } from '../../lib/edition.js';
 import { DEFINING_BODIES_STANDARD } from '../../calc-core/ephemeris/bodies.js';
 
 /* Nạp sau — chỉ chế độ transit đầy đủ cần (thẻ ở màn chào thì không). */
@@ -124,6 +124,7 @@ async function swControlled(): Promise<void> {
  * ★ BẢN CÔNG KHAI (Hưng 2026-10-15, STATUS §5 #69): KHÔNG có service worker ⇒ nấc 1 luôn chờ đủ 4 s
  *   (`sw.ready` không bao giờ xong) rồi thêm 1.5 s — đo trên chart.humandesign.vn: bodygraph hiện sau ~7.6 s,
  *   trong đó ~6.4 s là chờ. Bản công khai bỏ nấc 1 + 2, chỉ chờ trình duyệt rảnh (≤ 300 ms) sau hydrate.
+ *   Trang riêng (G4) cũng không SW ⇒ đi cùng nhánh đó (`SERVICE_WORKER`).
  * ★ BẢN ĐẦY ĐỦ TỪ LẦN MỞ THỨ HAI (2026-12-28, §5 #98): service worker đã quản trang ngay lúc tải ⇒ tệp ephemeris chắc
  *   chắn đi qua nó, và thường đã nằm trong cache ⇒ cũng đi đường nhanh. CHỈ lần mở đầu mới qua đủ ba nấc.
  */
@@ -134,7 +135,7 @@ function useIdleReady(): boolean {
   useEffect(() => {
     let off = false;
     let cancel: () => void = () => undefined;
-    if (PUBLIC_EDITION || ('serviceWorker' in navigator && navigator.serviceWorker.controller)) {
+    if (!SERVICE_WORKER || ('serviceWorker' in navigator && navigator.serviceWorker.controller)) {
       if ('requestIdleCallback' in window) {
         const id = window.requestIdleCallback(() => setReady(true), { timeout: FAST_IDLE_MS });
         cancel = () => window.cancelIdleCallback(id);

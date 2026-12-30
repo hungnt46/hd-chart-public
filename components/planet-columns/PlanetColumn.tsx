@@ -270,10 +270,12 @@ const MARK_SIZE = VALUE_SIZE * 0.85, PAIR_SIZE = VALUE_SIZE * 0.6, PAIR_GAP = PA
  *   Chart đơn không bao giờ có `other`/`both`, nên ở đó mọi dấu mang màu số.
  *   Juxtaposed thì MỖI chiều tô theo nguồn của chiều đó.
  */
-function FixingMark({ state, x, mid, anchor, own, other, scale = 1 }: {
+function FixingMark({ state, x, mid, anchor, own, other, scale = 1, single = MARK_SIZE }: {
   state: FixingState; x: number; mid: number; anchor: 'start' | 'end'; own: string; other: string;
   /** Cột gọn (điện thoại) vẽ ở hệ đơn vị khác — nhân mọi cỡ dấu theo hệ số này. */
   scale?: number;
+  /** Cỡ dấu ĐƠN (▲ hoặc ▼), đơn vị cột chuẩn. Juxtaposed luôn dùng `PAIR_SIZE`. */
+  single?: number;
 }) {
   const both = useCompositePalette().palette.both;
   const colourOf = (t: FixingTrigger) => (t === 'own' ? own : t === 'other' ? other : both);
@@ -284,8 +286,8 @@ function FixingMark({ state, x, mid, anchor, own, other, scale = 1 }: {
   const { exalted: e, detriment: d } = state;
   const gap = PAIR_GAP * scale;
   if (e && d) return <>{at(mid - gap, PAIR_SIZE, '▲', e)}{at(mid + gap, PAIR_SIZE, '▼', d)}</>;
-  if (e) return at(mid, MARK_SIZE, '▲', e);
-  return d ? at(mid, MARK_SIZE, '▼', d) : null;
+  if (e) return at(mid, single, '▲', e);
+  return d ? at(mid, single, '▼', d) : null;
 }
 
 /** Tỉ lệ khung của cột (rộng/cao). Dùng để tính bề ngang cột ở bố cục. */
@@ -475,6 +477,8 @@ const COMPACT = { w: 60, value: 12.5, glyph: 12, minPitch: 13.5 };
 /* Aura (Hưng 2026-10-21): bước dòng tối thiểu 15 → 14 — lề trang điện thoại 20px + đệm khung 12px làm tab Transit
    "Ghép" chỉ còn bước 13.5px ⇒ chữ co về 12.2px (< 13, luật #73); với 14 chữ ~13.1px, dòng sát hơn một chút. */
 const COMPACT_SIDE = { w: 60, value: 13.5, glyph: 13, minPitch: 14 };
+/* Hai bên: chữ số to nên dấu cỡ thường ĐÈ lên chữ số đầu (Hưng 2026-12-30, chọn "tam giác nhỏ lại", STATUS §5 #103):
+   dấu đơn dùng cỡ của dấu chồng, và lùi 1 đơn vị ra khỏi số. Cột góc còn đủ khe nên giữ nguyên. */
 
 export function CompactPlanetColumn({
   set, chartSets, otherSets = [], otherColour, side, className, showDate, zone, sideLayout = false,
@@ -505,9 +509,10 @@ export function CompactPlanetColumn({
   const k = Math.min(1, pitch / G.minPitch);
   const valueSize = G.value * k, glyphSize = G.glyph * k;
   const gx = sideLayout ? 9.5 : 9, vx = sideLayout ? 20 : 18;
+  const markPad = sideLayout ? 0 : 1;
   const x = onLeft
-    ? { glyph: gx, value: vx, valueAnchor: 'start' as const, mark: W - 1, markAnchor: 'end' as const, head: 2 }
-    : { glyph: W - gx, value: W - vx, valueAnchor: 'end' as const, mark: 1, markAnchor: 'start' as const, head: W - 2 };
+    ? { glyph: gx, value: vx, valueAnchor: 'start' as const, mark: W - markPad, markAnchor: 'end' as const, head: 2 }
+    : { glyph: W - gx, value: W - vx, valueAnchor: 'end' as const, mark: markPad, markAnchor: 'start' as const, head: W - 2 };
   // Mép NGOÀI của ký hiệu hành tinh — nhãn, ngày giờ và vạch kiểu E1 canh theo nó.
   const edge = onLeft ? gx - glyphSize / 2 : W - gx + glyphSize / 2;
   const anchor = onLeft ? 'start' : 'end';
@@ -554,7 +559,7 @@ export function CompactPlanetColumn({
                       style={{ fontVariantNumeric: 'tabular-nums' }}>{p ? `${p.gate}.${p.line}` : '—'}</text>
                 {st && fix && <FixingMark state={st} x={x.mark} mid={mid} anchor={x.markAnchor}
                                           own={colour} other={otherColour ?? colour}
-                                          scale={valueSize / VALUE_SIZE} />}
+                                          scale={valueSize / VALUE_SIZE} single={sideLayout ? PAIR_SIZE : MARK_SIZE} />}
               </g>
             );
           })}

@@ -74,6 +74,14 @@ export function parseBirthLink(hash: string): BirthLink | null {
   return out;
 }
 
+/**
+ * Link mở thẳng chế độ transit đầy đủ: `…/#transit` (Hưng 2026-12-30, để gắn vào bài đăng). Không kèm dữ liệu
+ * sinh — hash có `ngay`/`gio`/`noi`/`tz` vẫn đi đường `parseBirthLink`. Không phân biệt hoa thường: bàn phím
+ * điện thoại hay tự viết hoa chữ đầu.
+ */
+export const TRANSIT_HASH = '#transit';
+export const isTransitLink = (hash: string): boolean => hash.toLowerCase() === TRANSIT_HASH;
+
 /** Dựng phần `#…` — cho test và làm mẫu cho website. */
 export function birthLinkHash(v: { date?: string; time?: string; place?: string; zone?: string }): string {
   const p = new URLSearchParams();

@@ -22,7 +22,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BirthForm, type BirthFormProps, type BirthFormValue } from '../components/birth-form/BirthForm';
 import { countryNameOf, placeLabel as placeLabelOf } from '../components/birth-form/PlaceSearch';
-import { parseBirthLink, type BirthLink } from '../lib/birth-link';
+import { isTransitLink, parseBirthLink, type BirthLink } from '../lib/birth-link';
 import { resolvePlaceQuery } from '../lib/place/place-client';
 import { AmbiguityDialog } from '../components/birth-form/AmbiguityDialog';
 import { ChartLibrary } from '../components/chart-library/ChartLibrary';
@@ -233,17 +233,28 @@ export default function Page() {
     if (result) setDrawer({ open: true, newOpen: true });
   }, [compute, result]);
 
+  /* `…/#transit`: chưa có chart ⇒ transit đầy đủ không cần ngày sinh; đang xem chart ⇒ sang tab Transit của chart
+     đó (không bỏ chart người dùng đang mở). */
+  const openTransit = useCallback(() => {
+    setIlluOn(false);
+    if (result) { setView('transit'); setDrawer({ open: false, newOpen: false }); }
+    else setNowOn(true);
+    window.scrollTo({ top: 0 });
+  }, [result]);
+
   useEffect(() => {
     const take = () => {
-      const link = parseBirthLink(window.location.hash);
-      if (!link) return;
+      const { hash } = window.location;
+      const link = parseBirthLink(hash);
+      if (!link && !isTransitLink(hash)) return;
       window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
-      void openLink(link);
+      if (link) void openLink(link);
+      else openTransit();
     };
     take();
     window.addEventListener('hashchange', take);
     return () => window.removeEventListener('hashchange', take);
-  }, [openLink]);
+  }, [openLink, openTransit]);
 
   const chooseOffset = (offsetMinutes: number) => {
     if (!pending) return;
